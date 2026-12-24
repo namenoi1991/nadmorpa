@@ -11,8 +11,8 @@ interface BrandWordmarkProps {
 
 /**
  * Horizontal in-app wordmark logo ("สมุดนัดหมอ").
- * Uses a minimal house + medical-cross + coral-heart emblem (no text inside the emblem)
- * paired with Playpen Sans Thai strictly for the brand wordmark.
+ * Uses the text-free 3D clay home+calendar+heart emblem (/brand-icon-3d.png)
+ * paired horizontally with Playpen Sans Thai strictly for the brand wordmark.
  */
 export const BrandWordmark: React.FC<BrandWordmarkProps> = ({
   variant = 'light',
@@ -24,7 +24,7 @@ export const BrandWordmark: React.FC<BrandWordmarkProps> = ({
   const isLight = variant === 'light';
 
   const emblemSize =
-    size === 'sm' ? 'w-8 h-8' : size === 'lg' ? 'w-11 h-11' : 'w-9 h-9';
+    size === 'sm' ? 'w-9 h-9' : size === 'lg' ? 'w-12 h-12' : 'w-10 h-10';
   const textSize =
     size === 'sm'
       ? 'text-[17px]'
@@ -34,51 +34,20 @@ export const BrandWordmark: React.FC<BrandWordmarkProps> = ({
 
   return (
     <div className={`inline-flex items-center gap-2.5 min-w-0 select-none ${className}`}>
-      {/* Minimal House + Cross + Coral Heart Emblem (separate from the 3D launcher app icon) */}
-      <svg
-        viewBox="0 0 40 40"
-        fill="none"
-        aria-hidden="true"
-        className={`${emblemSize} shrink-0`}
+      <div
+        className={`${emblemSize} shrink-0 rounded-[12px] flex items-center justify-center ${
+          isLight
+            ? 'bg-white/95 p-0.5 shadow-[0_3px_10px_-2px_rgba(0,0,0,0.18)]'
+            : 'drop-shadow-[0_3px_8px_rgba(0,128,128,0.18)]'
+        }`}
       >
-        <rect
-          x="1"
-          y="1"
-          width="38"
-          height="38"
-          rx="12"
-          fill={isLight ? '#FFFFFF' : '#E8F8F5'}
-          fillOpacity={isLight ? 0.96 : 1}
+        <img
+          src="/brand-icon-3d.png"
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-contain"
         />
-        {/* Cozy house roof */}
-        <path
-          d="M9.5 20.5L20 11.5L30.5 20.5"
-          stroke={isLight ? '#008080' : '#16A085'}
-          strokeWidth="2.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* House body */}
-        <path
-          d="M12.5 19V29C12.5 30.1 13.4 31 14.5 31H25.5C26.6 31 27.5 30.1 27.5 29V19"
-          stroke={isLight ? '#008080' : '#16A085'}
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        {/* Medical plus inside house */}
-        <path
-          d="M20 20.2V26.8M16.7 23.5H23.3"
-          stroke="#1ABC9C"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        />
-        {/* Warm coral heart accent floating top-right */}
-        <path
-          d="M28.5 11.8C27.5 10.6 25.8 10.7 25.2 12C24.6 13.2 25.7 14.3 28.5 16C31.3 14.3 32.4 13.2 31.8 12C31.2 10.7 29.5 10.6 28.5 11.8Z"
-          fill="#FF6B6B"
-        />
-      </svg>
+      </div>
 
       <div className="min-w-0 leading-none">
         <span

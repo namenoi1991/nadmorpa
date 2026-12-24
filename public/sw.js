@@ -1,7 +1,8 @@
-const CACHE_NAME = 'nadmorpa-shell-v4';
+const CACHE_NAME = 'nadmorpa-shell-v5';
 const APP_SHELL_ASSETS = [
   '/',
   '/manifest.json',
+  '/brand-icon-3d.png',
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png',
