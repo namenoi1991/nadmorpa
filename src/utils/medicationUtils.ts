@@ -2,6 +2,7 @@ import { AppLanguage } from '../i18n/translations';
 import {
   MEAL_TIMINGS,
   MealTiming,
+  MEDICATION_SLOT_DEFAULT_TIMES,
   MEDICATION_TIME_SLOTS,
   MEDICATION_TYPES,
   MEDICATION_USAGE_MODES,
@@ -98,6 +99,151 @@ const SLOT_TOKEN_TO_KEY: Record<string, MedicationTimeSlot> = {
 };
 
 const SLOT_DOSES_LINE_PREFIX_RE = /^(?:ขนาดแยกมื้อ|แยกมื้อ)\s*:\s*(.+)$/i;
+const SLOT_TIMES_LINE_PREFIX_RE = /^(?:เวลาแยกมื้อ|เวลากินยา|เวลามื้อ)\s*:\s*(.+)$/i;
+const TIME_HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const LOCAL_SLOT_TIMES_STORAGE_KEY = 'nadmorpa_med_slot_times_v1';
+
+export function isValidHHMM(val: unknown): val is string {
+  return typeof val === 'string' && TIME_HHMM_RE.test(val.trim());
+}
+
+export function normalizeSlotTimes(
+  timesOfDay: MedicationTimeSlot[],
+  slotTimes?: Partial<Record<MedicationTimeSlot, string>>,
+): Partial<Record<MedicationTimeSlot, string>> | undefined {
+  if (!slotTimes) return undefined;
+  const out: Partial<Record<MedicationTimeSlot, string>> = {};
+  let count = 0;
+  for (const slot of timesOfDay) {
+    const raw = slotTimes[slot]?.trim();
+    if (isValidHHMM(raw)) {
+      out[slot] = raw;
+      count += 1;
+    }
+  }
+  return count > 0 ? out : undefined;
+}
+
+export function hasCustomSlotTimes(
+  timesOfDay: MedicationTimeSlot[],
+  slotTimes?: Partial<Record<MedicationTimeSlot, string>>,
+): boolean {
+  if (!slotTimes) return false;
+  return timesOfDay.some((slot) => {
+    const t = slotTimes[slot]?.trim();
+    return isValidHHMM(t) && t !== MEDICATION_SLOT_DEFAULT_TIMES[slot];
+  });
+}
+
+export function getTimeForSlot(
+  med: Pick<Medication, 'slotTimes'>,
+  slot: MedicationTimeSlot,
+  localOverrides?: Partial<Record<MedicationTimeSlot, string>>,
+): string {
+  const local = localOverrides?.[slot]?.trim();
+  if (isValidHHMM(local)) return local;
+  const saved = med.slotTimes?.[slot]?.trim();
+  if (isValidHHMM(saved)) return saved;
+  return MEDICATION_SLOT_DEFAULT_TIMES[slot] || '08:00';
+}
+
+export function loadLocalMedSlotTimes(medId: string): Partial<Record<MedicationTimeSlot, string>> {
+  if (typeof window === 'undefined' || !medId) return {};
+  try {
+    const raw = window.localStorage.getItem(LOCAL_SLOT_TIMES_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as Record<string, Partial<Record<MedicationTimeSlot, string>>>;
+    const entry = parsed?.[medId];
+    if (!entry || typeof entry !== 'object') return {};
+    const out: Partial<Record<MedicationTimeSlot, string>> = {};
+    for (const slot of MEDICATION_TIME_SLOTS) {
+      if (isValidHHMM(entry[slot])) out[slot] = entry[slot]!.trim();
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function saveLocalMedSlotTime(
+  medId: string,
+  slot: MedicationTimeSlot,
+  timeHHMM: string,
+): void {
+  if (typeof window === 'undefined' || !medId || !isValidHHMM(timeHHMM)) return;
+  try {
+    const raw = window.localStorage.getItem(LOCAL_SLOT_TIMES_STORAGE_KEY);
+    const parsed: Record<string, Partial<Record<MedicationTimeSlot, string>>> = raw
+      ? JSON.parse(raw)
+      : {};
+    parsed[medId] = {
+      ...(parsed[medId] || {}),
+      [slot]: timeHHMM.trim(),
+    };
+    window.localStorage.setItem(LOCAL_SLOT_TIMES_STORAGE_KEY, JSON.stringify(parsed));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function clearLocalMedSlotTimes(medId: string): void {
+  if (typeof window === 'undefined' || !medId) return;
+  try {
+    const raw = window.localStorage.getItem(LOCAL_SLOT_TIMES_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (medId in parsed) {
+      delete parsed[medId];
+      window.localStorage.setItem(LOCAL_SLOT_TIMES_STORAGE_KEY, JSON.stringify(parsed));
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function formatSlotTimesLine(
+  timesOfDay: MedicationTimeSlot[],
+  slotTimes: Partial<Record<MedicationTimeSlot, string>>,
+): string {
+  const ordered = MEDICATION_TIME_SLOTS.filter((s) => timesOfDay.includes(s));
+  const parts = ordered
+    .map((slot) => {
+      const t = slotTimes[slot]?.trim();
+      if (!isValidHHMM(t)) return null;
+      return `${SLOT_LABELS_TH[slot]} ${t}`;
+    })
+    .filter((p): p is string => Boolean(p));
+  if (parts.length === 0) return '';
+  return `เวลาแยกมื้อ: ${parts.join(' / ')}`;
+}
+
+export function parseSlotTimesFromInstructions(
+  instructions: string,
+  timesOfDay: MedicationTimeSlot[],
+): Partial<Record<MedicationTimeSlot, string>> | undefined {
+  if (!instructions) return undefined;
+  const lines = instructions.split(/\r?\n/);
+  for (const rawLine of lines) {
+    const match = SLOT_TIMES_LINE_PREFIX_RE.exec(rawLine.trim());
+    if (!match) continue;
+    const body = match[1];
+    const parsed: Partial<Record<MedicationTimeSlot, string>> = {};
+    const pairRe = /(เช้า|กลางวัน|เที่ยง|เย็น|ก่อนนอน|morning|noon|evening|bedtime)\s*[:=]?\s*([01]?\d|2[0-3]):([0-5]\d)/gi;
+    let m: RegExpExecArray | null;
+    while ((m = pairRe.exec(body)) !== null) {
+      const slot = SLOT_TOKEN_TO_KEY[m[1].toLowerCase()];
+      const hh = m[2].padStart(2, '0');
+      const mm = m[3];
+      if (slot && timesOfDay.includes(slot)) {
+        parsed[slot] = `${hh}:${mm}`;
+      }
+    }
+    if (hasCustomSlotTimes(timesOfDay, parsed)) {
+      return parsed;
+    }
+  }
+  return undefined;
+}
 
 export function roundDoseValue(val: number): number {
   return Math.round(val * 10000) / 10000;
@@ -180,7 +326,10 @@ export function stripSlotDosesLine(instructions: string): string {
   if (!instructions) return '';
   return instructions
     .split(/\r?\n/)
-    .filter((line) => !SLOT_DOSES_LINE_PREFIX_RE.test(line.trim()))
+    .filter((line) => {
+      const trimmed = line.trim();
+      return !SLOT_DOSES_LINE_PREFIX_RE.test(trimmed) && !SLOT_TIMES_LINE_PREFIX_RE.test(trimmed);
+    })
     .join('\n')
     .trim();
 }
@@ -225,23 +374,30 @@ export function encodeSlotDosesIntoInstructions(
   timesOfDay: MedicationTimeSlot[],
   doseUnit: string,
   slotDoses?: Partial<Record<MedicationTimeSlot, number>>,
+  slotTimes?: Partial<Record<MedicationTimeSlot, string>>,
 ): string {
   const cleanNotes = stripSlotDosesLine(instructions);
-  if (!hasUnequalSlotDoses(timesOfDay, slotDoses) || !slotDoses) {
+  const markers: string[] = [];
+  if (hasUnequalSlotDoses(timesOfDay, slotDoses) && slotDoses) {
+    const doseMarker = formatSlotDosesLine(timesOfDay, slotDoses, doseUnit);
+    if (doseMarker) markers.push(doseMarker);
+  }
+  if (hasCustomSlotTimes(timesOfDay, slotTimes) && slotTimes) {
+    const timeMarker = formatSlotTimesLine(timesOfDay, slotTimes);
+    if (timeMarker) markers.push(timeMarker);
+  }
+  if (markers.length === 0) {
     return cleanNotes.slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
   }
-  const marker = formatSlotDosesLine(timesOfDay, slotDoses, doseUnit);
-  if (!marker) {
-    return cleanNotes.slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
-  }
+  const header = markers.join('\n');
   if (!cleanNotes) {
-    return marker.slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
+    return header.slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
   }
-  const maxNotesLen = Math.max(0, MED_LIMITS.INSTRUCTIONS_MAX - marker.length - 1);
+  const maxNotesLen = Math.max(0, MED_LIMITS.INSTRUCTIONS_MAX - header.length - 1);
   if (maxNotesLen <= 0) {
-    return marker.slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
+    return header.slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
   }
-  return `${marker}\n${cleanNotes.slice(0, maxNotesLen)}`;
+  return `${header}\n${cleanNotes.slice(0, maxNotesLen)}`;
 }
 
 export function parseSlotDosesFromInstructions(
@@ -501,6 +657,8 @@ export function sanitizeMedicationInput(input: MedicationFormValues): {
   );
   const normalizedSlotDoses = normalizeSlotDoses(timesOfDay, input.slotDoses);
   const unequalSlots = hasUnequalSlotDoses(timesOfDay, normalizedSlotDoses);
+  const normalizedSlotTimes = normalizeSlotTimes(timesOfDay, input.slotTimes);
+  const customTimes = hasCustomSlotTimes(timesOfDay, normalizedSlotTimes);
   const rawDose = Number(input.doseAmount);
   const doseAmount = unequalSlots
     ? getAverageSlotDose(timesOfDay, normalizedSlotDoses, Number.isFinite(rawDose) && rawDose > 0 ? rawDose : 1)
@@ -538,6 +696,7 @@ export function sanitizeMedicationInput(input: MedicationFormValues): {
     usageMode,
     doseAmount,
     ...(unequalSlots && normalizedSlotDoses ? { slotDoses: normalizedSlotDoses } : {}),
+    ...(customTimes && normalizedSlotTimes ? { slotTimes: normalizedSlotTimes } : {}),
     doseUnit,
     timesOfDay,
     mealTiming,

@@ -53,8 +53,11 @@ import {
   formatNumericQuantity,
   formatSlotDosesBreakdown,
   getDoseForSlot,
+  getTimeForSlot,
+  hasCustomSlotTimes,
   hasUnequalSlotDoses,
   isMedicationScheduledOnDate,
+  loadLocalMedSlotTimes,
 } from '../utils/medicationUtils';
 import { MedicationCard } from './MedicationCard';
 
@@ -560,9 +563,15 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
                                         {formatNumericQuantity(getDoseForSlot(med, slot))} {med.doseUnit}
                                       </span>
                                     </div>
-                                    <p className="text-xs text-slate-500 mt-0.5">
+                                    <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
                                       {showPatientNames && patient
                                         ? `${formatPatientShortName(patient)} · `
+                                        : ''}
+                                      {hasCustomSlotTimes(med.timesOfDay, {
+                                        ...med.slotTimes,
+                                        ...loadLocalMedSlotTimes(med.id),
+                                      })
+                                        ? `${getTimeForSlot(med, slot, loadLocalMedSlotTimes(med.id))} · `
                                         : ''}
                                       {getMealTimingLabel(med.mealTiming, lang)}
                                       {taken ? ` · ${mt.takenDone}` : ''}

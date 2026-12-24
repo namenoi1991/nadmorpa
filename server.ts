@@ -634,6 +634,7 @@ async function startServer() {
         '3. usageMode: Strictly one of "continuous" (regular scheduled course with counted supply where run-out date should be tracked) or "as_needed" (topical medications, PRN / ตามอาการ / เมื่อมีอาการ / ทาจนกว่าจะหาย / until symptoms resolve). IMPORTANT: Whenever type is "topical", ALWAYS set usageMode to "as_needed". Also set "as_needed" if the label says PRN, as needed, ตามอาการ, เมื่อมีอาการ, or until healed.',
         '4. doseAmount: Numeric quantity per single dose/application (e.g., 1, 0.5, 2, 5, 10). Default to 1 if unclear or for topical creams. IMPORTANT: If different time slots have DIFFERENT doses (e.g., morning 1 tablet and evening half tablet / เช้า 1 เม็ด เย็น ครึ่งเม็ด), set slotDoses accurately (e.g., {"morning": 1, "evening": 0.5}) and set doseAmount to the average per slot (e.g., 0.75). Thai fraction hints: "ครึ่งเม็ด" = 0.5, "1 เม็ดครึ่ง" = 1.5, "หนึ่งในสี่เม็ด" / "1/4 เม็ด" = 0.25.',
         '4b. slotDoses: Optional object mapping active timesOfDay keys ("morning", "noon", "evening", "bedtime") to exact numeric doses ONLY when the label specifies DIFFERENT amounts across time slots (e.g., เช้า 1 เม็ด เย็น ครึ่งเม็ด -> {"morning": 1, "evening": 0.5}). Omit or leave empty if every slot uses the same doseAmount.',
+        '4c. slotTimes: Optional object mapping active timesOfDay keys ("morning", "noon", "evening", "bedtime") to exact 24-hour "HH:MM" clock times ONLY when printed on the label (e.g., "เวลา 08:00 น. 1 เม็ด และเวลา 16:00 น. ครึ่งเม็ด" -> {"morning": "08:00", "evening": "16:00"}). Omit if no exact clock times are printed.',
         `5. doseUnit: Short unit matching doseAmount & totalQuantity in ${noteLangName} or standard medical unit (e.g., for Thai: "เม็ด", "แคปซูล", "มล.", "หยด", "ครั้ง" for topical, "ยูนิต", "ซอง", "พ่น"; for English: "tablet", "capsule", "mL", "drops", "time" for topical, "unit"). IMPORTANT: For continuous meds, doseUnit MUST match the same unit as totalQuantity so totalQuantity / dailyDose works mathematically (for example, if 1 teaspoon = 5 mL and bottle is 60 mL, use doseAmount: 5, doseUnit: "มล." or "mL", totalQuantity: 60).`,
         '6. timesOfDay: Array of one or more values strictly from ["morning", "noon", "evening", "bedtime"] matching the dosage schedule:',
         '   - Once daily (วันละ 1 ครั้ง / OD) -> ["morning"] (or ["bedtime"] if bedtime/ก่อนนอน, ["evening"] if evening/เย็น).',
@@ -675,6 +676,16 @@ async function startServer() {
                     noon: { type: Type.NUMBER },
                     evening: { type: Type.NUMBER },
                     bedtime: { type: Type.NUMBER },
+                  },
+                },
+                slotTimes: {
+                  type: Type.OBJECT,
+                  description: 'Optional 24-hour HH:MM clock times per slot ONLY when explicitly printed on the label (e.g. morning 08:00, evening 16:00)',
+                  properties: {
+                    morning: { type: Type.STRING },
+                    noon: { type: Type.STRING },
+                    evening: { type: Type.STRING },
+                    bedtime: { type: Type.STRING },
                   },
                 },
                 doseUnit: {
@@ -884,12 +895,38 @@ async function startServer() {
               ? 'anytime'
               : 'after_meal';
 
+          // Extract optional explicit clock times printed on label (e.g. morning: "08:00", evening: "16:00")
+          let slotTimes: Record<string, string> | undefined;
+          const rawSlotTimes =
+            item?.slotTimes && typeof item.slotTimes === 'object'
+              ? (item.slotTimes as Record<string, unknown>)
+              : null;
+          if (rawSlotTimes) {
+            const hhmmRe = /^([01]?\d|2[0-3]):([0-5]\d)$/;
+            const cleanedTimes: Record<string, string> = {};
+            let count = 0;
+            for (const slot of timesOfDay) {
+              const rawVal = rawSlotTimes[slot];
+              if (typeof rawVal === 'string') {
+                const m = hhmmRe.exec(rawVal.trim());
+                if (m) {
+                  cleanedTimes[slot] = `${m[1].padStart(2, '0')}:${m[2]}`;
+                  count += 1;
+                }
+              }
+            }
+            if (count > 0) {
+              slotTimes = cleanedTimes;
+            }
+          }
+
           return {
             name: typeof item?.name === 'string' ? item.name.trim().slice(0, 150) : '',
             type: medType,
             usageMode,
             doseAmount: effectiveDoseAmount,
             ...(slotDoses ? { slotDoses } : {}),
+            ...(slotTimes ? { slotTimes } : {}),
             doseUnit:
               typeof item?.doseUnit === 'string' && item.doseUnit.trim()
                 ? item.doseUnit.trim().slice(0, 30)

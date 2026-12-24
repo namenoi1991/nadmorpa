@@ -29,6 +29,7 @@ import {
   encodeSlotDosesIntoInstructions,
   MED_LIMITS,
   parseSlotDosesFromInstructions,
+  parseSlotTimesFromInstructions,
   sanitizeMedicationInput,
   stripSlotDosesLine,
 } from '../utils/medicationUtils';
@@ -72,9 +73,11 @@ export function subscribePatientMedications(
           rawSlots.length > 0 ? rawSlots : (['morning'] as MedicationTimeSlot[]);
         const rawInstructions = String(data.instructions || '');
         const parsedSlotDoses = parseSlotDosesFromInstructions(rawInstructions, resolvedSlots);
-        const cleanInstructions = parsedSlotDoses
-          ? stripSlotDosesLine(rawInstructions)
-          : rawInstructions;
+        const parsedSlotTimes = parseSlotTimesFromInstructions(rawInstructions, resolvedSlots);
+        const cleanInstructions =
+          parsedSlotDoses || parsedSlotTimes
+            ? stripSlotDosesLine(rawInstructions)
+            : rawInstructions;
 
         return {
           id: d.id,
@@ -84,6 +87,7 @@ export function subscribePatientMedications(
           usageMode,
           doseAmount: Number(data.doseAmount) > 0 ? Number(data.doseAmount) : 1,
           ...(parsedSlotDoses ? { slotDoses: parsedSlotDoses } : {}),
+          ...(parsedSlotTimes ? { slotTimes: parsedSlotTimes } : {}),
           doseUnit: String(data.doseUnit || 'เม็ด'),
           timesOfDay: resolvedSlots,
           mealTiming: MEAL_TIMINGS.includes(mealVal) ? mealVal : 'after_meal',
@@ -162,12 +166,13 @@ export async function createMedication(
     throw new Error(error || 'Invalid medication fields');
   }
 
-  const { patientId, slotDoses, ...restFields } = sanitized;
+  const { patientId, slotDoses, slotTimes, ...restFields } = sanitized;
   const encodedInstructions = encodeSlotDosesIntoInstructions(
     restFields.instructions,
     restFields.timesOfDay,
     restFields.doseUnit,
     slotDoses,
+    slotTimes,
   );
   const fields = {
     ...restFields,
@@ -198,12 +203,13 @@ export async function updateMedication(
     throw new Error(error || 'Invalid medication fields');
   }
 
-  const { patientId, slotDoses, ...restFields } = sanitized;
+  const { patientId, slotDoses, slotTimes, ...restFields } = sanitized;
   const encodedInstructions = encodeSlotDosesIntoInstructions(
     restFields.instructions,
     restFields.timesOfDay,
     restFields.doseUnit,
     slotDoses,
+    slotTimes,
   );
   const fields = {
     ...restFields,

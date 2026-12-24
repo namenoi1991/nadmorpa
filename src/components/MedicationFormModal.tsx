@@ -15,6 +15,7 @@ import { Appointment, formatPatientDisplay, PatientView } from '../types/appoint
 import {
   MEAL_TIMINGS,
   MealTiming,
+  MEDICATION_SLOT_DEFAULT_TIMES,
   MEDICATION_TIME_SLOTS,
   MEDICATION_TYPES,
   Medication,
@@ -37,11 +38,14 @@ import { formatThaiDateShort, getTodayISO } from '../utils/dateUtils';
 import { compressSlipImage } from '../utils/validation';
 import {
   calculateMedicationSupply,
+  clearLocalMedSlotTimes,
   defaultUnitForMedType,
   formatNumericQuantity,
   getAmountPerScheduledDay,
   getAverageSlotDose,
+  hasCustomSlotTimes,
   hasUnequalSlotDoses,
+  normalizeSlotTimes,
   requestMedicationSummary,
   sanitizeMedicationInput,
   stripSlotDosesLine,
@@ -103,6 +107,9 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
     noon: '1',
     evening: '1',
     bedtime: '1',
+  });
+  const [slotTimeStrs, setSlotTimeStrs] = useState<Record<MedicationTimeSlot, string>>({
+    ...MEDICATION_SLOT_DEFAULT_TIMES,
   });
   const [doseUnit, setDoseUnit] = useState('เม็ด');
   const [timesOfDay, setTimesOfDay] = useState<MedicationTimeSlot[]>(['morning', 'evening']);
@@ -178,12 +185,19 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
       evening: String(item.slotDoses?.evening ?? baseDose),
       bedtime: String(item.slotDoses?.bedtime ?? baseDose),
     };
+    const nextTimeStrs: Record<MedicationTimeSlot, string> = {
+      morning: item.slotTimes?.morning || MEDICATION_SLOT_DEFAULT_TIMES.morning,
+      noon: item.slotTimes?.noon || MEDICATION_SLOT_DEFAULT_TIMES.noon,
+      evening: item.slotTimes?.evening || MEDICATION_SLOT_DEFAULT_TIMES.evening,
+      bedtime: item.slotTimes?.bedtime || MEDICATION_SLOT_DEFAULT_TIMES.bedtime,
+    };
     const cleanInstructions = stripSlotDosesLine(item.instructions || '');
     setName(item.name);
     setType(item.type);
     setUsageMode(resolvedMode);
     setUsePerSlotDose(unequal);
     setSlotDoseStrs(nextSlotStrs);
+    setSlotTimeStrs(nextTimeStrs);
     setDoseAmountStr(
       unequal
         ? String(getAverageSlotDose(nextSlots, item.slotDoses, item.doseAmount || 1))
@@ -253,6 +267,12 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
         evening: String(initialMedication.slotDoses?.evening ?? baseDose),
         bedtime: String(initialMedication.slotDoses?.bedtime ?? baseDose),
       });
+      setSlotTimeStrs({
+        morning: initialMedication.slotTimes?.morning || MEDICATION_SLOT_DEFAULT_TIMES.morning,
+        noon: initialMedication.slotTimes?.noon || MEDICATION_SLOT_DEFAULT_TIMES.noon,
+        evening: initialMedication.slotTimes?.evening || MEDICATION_SLOT_DEFAULT_TIMES.evening,
+        bedtime: initialMedication.slotTimes?.bedtime || MEDICATION_SLOT_DEFAULT_TIMES.bedtime,
+      });
       setDoseAmountStr(baseDose);
       setDoseUnit(initialMedication.doseUnit);
       setTimesOfDay(initSlots);
@@ -278,6 +298,7 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
       setUsageMode('continuous');
       setUsePerSlotDose(false);
       setSlotDoseStrs({ morning: '1', noon: '1', evening: '1', bedtime: '1' });
+      setSlotTimeStrs({ ...MEDICATION_SLOT_DEFAULT_TIMES });
       setDoseAmountStr('1');
       setDoseUnit(defaultUnitForMedType('tablet', lang));
       setTimesOfDay(['morning', 'evening']);
@@ -517,6 +538,11 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
       }
     }
 
+    const normalizedTimes = normalizeSlotTimes(timesOfDay, slotTimeStrs);
+    const resolvedSlotTimes = hasCustomSlotTimes(timesOfDay, normalizedTimes)
+      ? normalizedTimes
+      : undefined;
+
     const payload: MedicationFormValues = {
       patientId,
       name,
@@ -524,6 +550,7 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
       usageMode,
       doseAmount: resolvedDoseAmount,
       ...(resolvedSlotDoses ? { slotDoses: resolvedSlotDoses } : {}),
+      ...(resolvedSlotTimes ? { slotTimes: resolvedSlotTimes } : {}),
       doseUnit,
       timesOfDay,
       mealTiming,
@@ -550,6 +577,9 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
     setSaving(true);
     try {
       await onSave(payload, initialMedication);
+      if (initialMedication?.id) {
+        clearLocalMedSlotTimes(initialMedication.id);
+      }
 
       // If multiple drugs were detected from a single prescription/receipt, advance to the next unsaved one
       if (!initialMedication && detectedList.length > 1) {
@@ -955,6 +985,33 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
                       </button>
                     );
                   })}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <span className="text-[11px] font-semibold text-[#57656A] whitespace-nowrap">
+                    {lang === 'th' ? 'เวลากินยา:' : 'Times:'}
+                  </span>
+                  {timesOfDay.map((slot) => (
+                    <label
+                      key={slot}
+                      className="inline-flex items-center gap-1.5 bg-[#EEF7F4] border border-[#9ED0C4] rounded-lg px-2 py-1 text-[11px] cursor-pointer"
+                    >
+                      <span className="font-heading font-bold text-[#0E6251]">
+                        {getTimeSlotLabel(slot, lang)}
+                      </span>
+                      <input
+                        type="time"
+                        value={slotTimeStrs[slot] || MEDICATION_SLOT_DEFAULT_TIMES[slot]}
+                        onChange={(e) =>
+                          setSlotTimeStrs((cur) => ({
+                            ...cur,
+                            [slot]: e.target.value || MEDICATION_SLOT_DEFAULT_TIMES[slot],
+                          }))
+                        }
+                        className="bg-transparent outline-none font-mono font-bold text-[#008080] text-[11px] w-[60px] cursor-pointer tabular-nums"
+                      />
+                    </label>
+                  ))}
                 </div>
 
                 {timesOfDay.length >= 2 && (

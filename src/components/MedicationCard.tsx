@@ -1,18 +1,16 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   BellPlus,
   AlertTriangle,
   Archive,
   Calendar,
-  CalendarCheck2,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  Download,
+  Clock,
   Edit3,
   ExternalLink,
   Loader2,
-  RefreshCw,
   RotateCcw,
   Search,
   Sparkles,
@@ -23,6 +21,7 @@ import {
   Medication,
   MedicationCalendarSync,
   MedicationSummarySource,
+  MedicationTimeSlot,
 } from '../types/medication';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
@@ -39,7 +38,9 @@ import {
   formatNumericQuantity,
   formatSlotDosesBreakdown,
   hasUnequalSlotDoses,
+  loadLocalMedSlotTimes,
   requestMedicationSummary,
+  saveLocalMedSlotTime,
 } from '../utils/medicationUtils';
 import { buildGoogleCalendarMedicationLinks } from '../utils/calendarExport';
 import { MedicationSummaryCard } from './MedicationSummaryCard';
@@ -88,14 +89,19 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
 
   const [expandedSummary, setExpandedSummary] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [confirmUnsync, setConfirmUnsync] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [loadingSummary, setLoadingSummary] = useState(false);
   const [summaryError, setSummaryError] = useState<string | null>(null);
-  const [syncError, setSyncError] = useState<string | null>(null);
   const [liveSources, setLiveSources] = useState<MedicationSummarySource[]>([]);
+  const [localSlotTimes, setLocalSlotTimes] = useState<Partial<Record<MedicationTimeSlot, string>>>(
+    () => loadLocalMedSlotTimes(medication.id),
+  );
+
+  useEffect(() => {
+    setLocalSlotTimes(loadLocalMedSlotTimes(medication.id));
+  }, [medication.id, medication.slotTimes]);
 
   const isSynced = Boolean(syncRecord && syncRecord.googleCalendarEventIds.length > 0);
   const syncedCount = syncRecord?.googleCalendarEventIds.length ?? 0;
@@ -111,9 +117,15 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
   );
 
   const directCalendarLinks = useMemo(
-    () => buildGoogleCalendarMedicationLinks(medication, patient, lang),
-    [medication, patient, lang],
+    () => buildGoogleCalendarMedicationLinks(medication, patient, lang, localSlotTimes),
+    [medication, patient, lang, localSlotTimes],
   );
+
+  const handleSlotTimeChange = (slot: MedicationTimeSlot, nextTime: string) => {
+    if (!nextTime) return;
+    saveLocalMedSlotTime(medication.id, slot, nextTime);
+    setLocalSlotTimes((prev) => ({ ...prev, [slot]: nextTime }));
+  };
 
   const hasUnequalDoses = hasUnequalSlotDoses(medication.timesOfDay, medication.slotDoses);
   const hideDuplicateMealTiming =
@@ -283,7 +295,6 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
           <button
             type="button"
             onClick={() => {
-              setConfirmUnsync(false);
               setConfirmStop(false);
               setConfirmDelete((prev) => !prev);
             }}
@@ -494,182 +505,65 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
         </p>
       )}
 
-      {/* Direct Zero-Popup Phone Reminder Links + Optional Auto-Sync Switch (Active Meds Only) */}
-      {medication.isActive && (onSyncToCalendar || onDownloadIcs) && (
-        <div className="pt-3 border-t border-[#CFE2DD] space-y-3">
-          {/* Primary: 1-Tap Direct Phone Calendar Reminder (NEVER blocked by popup blockers!) */}
-          <div className="bg-[#EEF7F4] border border-[#9ED0C4] rounded-2xl p-3 space-y-2">
+      {/* Editable Per-Phone Reminder Times + Direct Zero-Popup Calendar Buttons (Active Meds Only) */}
+      {medication.isActive && (
+        <div className="pt-3 border-t border-[#CFE2DD]">
+          <div className="bg-[#EEF7F4] border border-[#9ED0C4] rounded-2xl p-3.5 space-y-2.5">
             <div className="flex items-start gap-2">
               <BellPlus className="w-4 h-4 text-[#008080] shrink-0 mt-0.5" />
               <div className="min-w-0">
                 <p className="font-heading text-xs font-bold text-[#0E6251]">
-                  {lang === 'th' ? 'ตั้งเตือนกินยาในมือถือ (กดครั้งเดียว)' : 'Add Reminder to Phone Calendar'}
+                  {lang === 'th' ? 'เวลากินยา & แจ้งเตือนในมือถือ' : 'Medication Times & Phone Reminder'}
                 </p>
                 <p className="text-[11px] text-[#4D6166] mt-0.5 leading-snug">
                   {lang === 'th'
-                    ? 'เปิดแอป Google Calendar พร้อมตั้งเวลาซ้ำทุกวันจนยาหมด (ไม่ติดบล็อกป๊อปอัป)'
-                    : 'Opens Google Calendar with daily repeat pre-filled (no popup blocker).'}
+                    ? 'แตะเปลี่ยนเวลาได้ตามสะดวก (จำแยกเฉพาะมือถือเครื่องนี้) แล้วกดเพิ่มเข้าปฏิทินได้เลย'
+                    : 'Tap any time to customize on this device, then add straight to your calendar.'}
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-2">
+            <div className="space-y-2">
               {directCalendarLinks.map((item) => (
-                <a
+                <div
                   key={item.slot}
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-heading font-semibold text-white bg-[#16A085] hover:bg-[#008080] rounded-xl shadow-xs transition-all active:scale-[0.98] whitespace-nowrap"
+                  className="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#B2D1C9] rounded-xl px-3 py-2"
                 >
-                  <Calendar className="w-3.5 h-3.5 shrink-0" />
-                  <span>
-                    {item.slotLabel} {item.timeHHMM}
-                    {hasUnequalDoses ? ` (${item.doseText})` : ''}
-                  </span>
-                  <ExternalLink className="w-3 h-3 opacity-80 shrink-0" />
-                </a>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="font-heading text-xs font-bold text-[#0E6251] whitespace-nowrap">
+                      {item.slotLabel}
+                    </span>
+                    {hasUnequalDoses && (
+                      <span className="text-[11px] text-[#57656A] whitespace-nowrap">
+                        ({item.doseText})
+                      </span>
+                    )}
+                    <label className="relative inline-flex items-center gap-1 bg-[#F1F7F5] border border-[#8FC7BB] hover:border-[#1ABC9C] rounded-lg px-2 py-1 text-xs font-mono font-bold text-[#008080] cursor-pointer">
+                      <Clock className="w-3 h-3 text-[#16A085] shrink-0" />
+                      <input
+                        type="time"
+                        value={item.timeHHMM}
+                        aria-label={`${lang === 'th' ? 'เวลากินยามื้อ' : 'Time for'} ${item.slotLabel}`}
+                        onChange={(e) => handleSlotTimeChange(item.slot, e.target.value)}
+                        className="bg-transparent outline-none font-mono font-bold text-[#008080] text-xs w-[62px] cursor-pointer tabular-nums"
+                      />
+                    </label>
+                  </div>
+
+                  <a
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-heading font-semibold text-white bg-[#16A085] hover:bg-[#008080] rounded-lg shadow-xs transition-all active:scale-[0.98] whitespace-nowrap shrink-0"
+                  >
+                    <Calendar className="w-3.5 h-3.5 shrink-0" />
+                    <span>{lang === 'th' ? 'แจ้งเตือน' : 'Remind'}</span>
+                    <ExternalLink className="w-3 h-3 opacity-80 shrink-0" />
+                  </a>
+                </div>
               ))}
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-2.5">
-            {onSyncToCalendar && (
-              <div className="flex items-center gap-2.5 min-w-0">
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={isSynced}
-                  disabled={isSyncingCalendar}
-                  onClick={() => {
-                    setSyncError(null);
-                    if (isSynced) {
-                      setConfirmDelete(false);
-                      setConfirmStop(false);
-                      setConfirmUnsync((prev) => !prev);
-                    } else {
-                      setConfirmUnsync(false);
-                      void onSyncToCalendar(medication).catch((err: unknown) => {
-                        setSyncError(
-                          err instanceof Error
-                            ? err.message
-                            : 'ไม่สามารถเชื่อมต่ออัตโนมัติได้ กรุณากดปุ่มเวลาด้านบนเพื่อเพิ่มแจ้งเตือนในมือถือได้เลยครับ',
-                        );
-                      });
-                    }
-                  }}
-                  className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors cursor-pointer disabled:opacity-50 ${
-                    isSynced ? 'bg-teal-700' : 'bg-slate-300'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform ${
-                      isSynced ? 'translate-x-4.5' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                    <CalendarCheck2
-                      className={`w-3.5 h-3.5 shrink-0 ${
-                        isSynced ? 'text-teal-700' : 'text-slate-400'
-                      }`}
-                    />
-                    <span className="font-semibold text-slate-800">
-                      {ct.medCalSyncToggleLabel}
-                    </span>
-                    {isSyncingCalendar && (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-teal-700">
-                        <Loader2 className="w-3 h-3 animate-spin" />
-                        {isSynced ? ct.medCalUnsyncing : ct.medCalSyncing}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5 tabular-nums">
-                    {isSynced && syncRecord?.untilDate
-                      ? `${ct.medCalSyncedUntil.replace(
-                          '{date}',
-                          formatThaiDateShort(syncRecord.untilDate, lang),
-                        )} (${syncedCount})`
-                      : ct.medCalSlotTimesHint}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {isSynced && onSyncToCalendar && (
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  disabled={isSyncingCalendar}
-                  onClick={() => {
-                    setSyncError(null);
-                    void onSyncToCalendar(medication).catch((err: unknown) => {
-                      setSyncError(err instanceof Error ? err.message : t.errorGeneric);
-                    });
-                  }}
-                  title={ct.medCalResyncBtn}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 disabled:opacity-50 rounded-md transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <RefreshCw className={`w-3 h-3 ${isSyncingCalendar ? 'animate-spin' : ''}`} />
-                  <span>{ct.medCalResyncBtn}</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {syncError && (
-            <div
-              role="alert"
-              className="p-2.5 bg-amber-50 border border-amber-300 rounded-xl text-[11px] text-amber-900 leading-relaxed flex items-start gap-2"
-            >
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
-              <span>{syncError}</span>
-            </div>
-          )}
-
-          {/* Explicit Confirmation before deleting events from Google Calendar */}
-          {confirmUnsync && isSynced && onUnsyncFromCalendar && (
-            <div
-              role="alertdialog"
-              aria-label={ct.medCalConfirmUnsyncTitle}
-              className="p-3 bg-amber-50 border border-amber-200 rounded-lg space-y-2 text-xs"
-            >
-              <p className="font-bold text-amber-900">{ct.medCalConfirmUnsyncTitle}</p>
-              <p className="text-amber-800 leading-relaxed">
-                {ct.medCalConfirmUnsyncDesc.replace('{count}', String(syncedCount))}
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={isSyncingCalendar}
-                  onClick={async () => {
-                    setSyncError(null);
-                    try {
-                      await onUnsyncFromCalendar(medication);
-                      setConfirmUnsync(false);
-                    } catch (err: unknown) {
-                      setSyncError(err instanceof Error ? err.message : t.errorGeneric);
-                      setConfirmUnsync(false);
-                    }
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 font-semibold text-white bg-amber-700 hover:bg-amber-800 disabled:opacity-60 rounded-md transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  {isSyncingCalendar && <Loader2 className="w-3 h-3 animate-spin" />}
-                  {ct.medCalConfirmUnsyncBtn}
-                </button>
-                <button
-                  type="button"
-                  disabled={isSyncingCalendar}
-                  onClick={() => setConfirmUnsync(false)}
-                  className="px-3 py-1.5 font-medium text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-md transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  {t.cancelBtn}
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       )}
 
@@ -743,7 +637,6 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
               disabled={updatingStatus || isSyncingCalendar}
               onClick={() => {
                 setConfirmDelete(false);
-                setConfirmUnsync(false);
                 setConfirmStop((prev) => !prev);
               }}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50 ${

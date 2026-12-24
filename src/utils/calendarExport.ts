@@ -22,6 +22,7 @@ import {
   calculateMedicationSupply,
   formatNumericQuantity,
   getDoseForSlot,
+  getTimeForSlot,
 } from './medicationUtils';
 
 export interface ReminderPreset {
@@ -386,6 +387,7 @@ export function buildGoogleCalendarMedicationLinks(
   med: Medication,
   patient: PatientView | null | undefined,
   lang: AppLanguage = 'th',
+  localSlotTimes?: Partial<Record<MedicationTimeSlot, string>>,
 ): Array<{
   slot: MedicationTimeSlot;
   timeHHMM: string;
@@ -394,9 +396,9 @@ export function buildGoogleCalendarMedicationLinks(
   untilDate: string;
   url: string;
 }> {
-  const { untilDate, slots } = buildMedicationCalendarPayloads(med, patient, lang);
+  const { untilDate, slots } = buildMedicationCalendarPayloads(med, patient, lang, localSlotTimes);
   return slots.map((item) => {
-    const timeHHMM = MEDICATION_SLOT_DEFAULT_TIMES[item.slot] || '08:00';
+    const timeHHMM = getTimeForSlot(med, item.slot, localSlotTimes);
     const slotLabel = getTimeSlotLabel(item.slot, lang);
     const doseText = `${formatNumericQuantity(getDoseForSlot(med, item.slot))} ${med.doseUnit}`;
     const dates = `${formatCompactLocalDateTime(item.startLocal)}/${formatCompactLocalDateTime(item.endLocal)}`;
@@ -423,6 +425,7 @@ export function buildMedicationCalendarPayloads(
   med: Medication,
   patient: PatientView | null | undefined,
   lang: AppLanguage = 'th',
+  localSlotTimes?: Partial<Record<MedicationTimeSlot, string>>,
 ): { untilDate: string; slots: MedicationCalendarSlotPayload[] } {
   const mt = getMedT(lang);
   const startDate = med.startDate || new Date().toISOString().slice(0, 10);
@@ -437,7 +440,7 @@ export function buildMedicationCalendarPayloads(
   const mealLabel = getMealTimingLabel(med.mealTiming, lang);
 
   const slots: MedicationCalendarSlotPayload[] = med.timesOfDay.map((slot) => {
-    const slotTime = MEDICATION_SLOT_DEFAULT_TIMES[slot] || '08:00';
+    const slotTime = getTimeForSlot(med, slot, localSlotTimes);
     const slotLabel = getTimeSlotLabel(slot, lang);
     const doseText = `${formatNumericQuantity(getDoseForSlot(med, slot))} ${med.doseUnit}`;
     const { startLocal, endLocal } = parseDateAndTimeWithDuration(startDate, slotTime, 15);
