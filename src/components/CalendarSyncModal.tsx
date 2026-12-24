@@ -7,7 +7,6 @@ import {
   CalendarCheck2,
   Check,
   CheckCircle2,
-  Download,
   Loader2,
   X,
 } from 'lucide-react';
@@ -30,7 +29,6 @@ import {
 } from '../services/googleCalendarService';
 import {
   DEFAULT_REMINDER_MINUTES,
-  downloadIcsFile,
   REMINDER_PRESETS,
 } from '../utils/calendarExport';
 import { formatThaiDateShort, formatTimeDisplay } from '../utils/dateUtils';
@@ -159,12 +157,6 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
     } finally {
       setSyncing(false);
     }
-  };
-
-  const handleDownloadIcs = () => {
-    if (targetAppointments.length === 0) return;
-    downloadIcsFile(targetAppointments, patientMap, selectedReminders);
-    onNotify(`${t.calSyncIcsBtn} (${targetAppointments.length} ${t.appointmentsShort})`);
   };
 
   const selectedReminderSummary =
@@ -318,7 +310,6 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
                 );
               })}
             </div>
-            <p className="text-xs text-slate-500">{t.calSyncIcsDesc}</p>
           </div>
 
           {/* Progress Bar */}
@@ -442,43 +433,31 @@ export const CalendarSyncModal: React.FC<CalendarSyncModalProps> = ({
           )}
         </div>
 
-        {/* Action Footer: Primary Google Calendar Sync + Fallback .ics Download */}
-        <div className="px-6 py-4 border-t border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 shrink-0">
+        {/* Action Footer: Primary Google Calendar Sync */}
+        <div className="px-6 py-4 border-t border-slate-200 bg-slate-50/70 flex items-center justify-end gap-2.5 shrink-0">
           <button
             type="button"
-            disabled={syncing || targetAppointments.length === 0}
-            onClick={handleDownloadIcs}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-slate-800 bg-white hover:bg-slate-100 border border-slate-300 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+            disabled={syncing}
+            onClick={onClose}
+            className="px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-200/70 rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
           >
-            <Download className="w-4 h-4 text-teal-700 shrink-0" />
-            {t.calSyncIcsBtn}
+            {t.closeBtn}
           </button>
-
-          <div className="flex items-center justify-end gap-2.5">
+          {!confirmingGoogleSync && (
             <button
               type="button"
-              disabled={syncing}
-              onClick={onClose}
-              className="px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-200/70 rounded-lg transition-colors whitespace-nowrap cursor-pointer disabled:opacity-50"
+              disabled={syncing || targetAppointments.length === 0}
+              onClick={() => {
+                setSyncError(null);
+                setSyncResult(null);
+                setConfirmingGoogleSync(true);
+              }}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
             >
-              {t.closeBtn}
+              <Calendar className="w-4 h-4 shrink-0" />
+              {t.calSyncGoogleBtn}
             </button>
-            {!confirmingGoogleSync && (
-              <button
-                type="button"
-                disabled={syncing || targetAppointments.length === 0}
-                onClick={() => {
-                  setSyncError(null);
-                  setSyncResult(null);
-                  setConfirmingGoogleSync(true);
-                }}
-                className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 disabled:opacity-50 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <Calendar className="w-4 h-4 shrink-0" />
-                {t.calSyncGoogleBtn}
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </div>

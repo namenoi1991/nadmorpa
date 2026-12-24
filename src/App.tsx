@@ -1668,14 +1668,6 @@ function MedicalBookApp() {
           >
             {t.calSyncGoogleBtn}
           </button>
-          <span aria-hidden="true" className="text-[#A3E4D7]">·</span>
-          <button
-            type="button"
-            onClick={handleQuickDownloadIcs}
-            className="text-[#008080] hover:text-[#1ABC9C] font-medium transition-colors whitespace-nowrap cursor-pointer"
-          >
-            .ics
-          </button>
         </div>
       </footer>
       </div>
