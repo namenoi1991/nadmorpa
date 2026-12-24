@@ -64,7 +64,6 @@ import { CompressedSlipImage, LIMITS, normalizeHospitalName } from './utils/vali
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LoginScreen } from './components/LoginScreen';
 import { BrandWordmark } from './components/BrandWordmark';
-import { HeroBannerIllustration } from './components/HeroBannerIllustration';
 import { ScanPickerModal } from './components/ScanPickerModal';
 import { GuestBanner } from './components/GuestBanner';
 import { InstallAppBanner } from './components/InstallAppBanner';
@@ -1441,7 +1440,11 @@ function MedicalBookApp() {
             aria-label={t.welcomeTitle}
             className="cozy-card p-8 sm:p-10 max-w-2xl w-full text-center space-y-6 rounded-[24px]"
           >
-            <HeroBannerIllustration className="w-full max-w-[280px] h-auto mx-auto" />
+            <img
+              src="/hero-banner-13.png"
+              alt="ภาพประกอบสมุดนัดหมอ 3D ปฏิทินและหูฟังแพทย์"
+              className="w-full max-w-[320px] h-auto mx-auto object-contain"
+            />
             <div className="space-y-2">
               <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#008080] tracking-tight">
                 {t.welcomeTitle}

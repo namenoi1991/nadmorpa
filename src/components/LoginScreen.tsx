@@ -5,7 +5,6 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { InAppBrowserBanner } from './InAppBrowserBanner';
 import { BrandWordmark } from './BrandWordmark';
-import { HeroBannerIllustration } from './HeroBannerIllustration';
 
 interface LoginScreenProps {
   guestJoinError?: string | null;
@@ -97,8 +96,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                     {t.loginSubtitle}
                   </p>
                 </div>
-                <div className="sm:col-span-5 flex items-center justify-center p-4 sm:p-5">
-                  <HeroBannerIllustration className="w-full max-w-[260px] h-auto" />
+                <div className="sm:col-span-5 flex items-center justify-center p-3 sm:p-4">
+                  <img
+                    src="/hero-banner-13.png"
+                    alt="ภาพประกอบสมุดนัดหมอ 3D ปฏิทินและหูฟังแพทย์"
+                    className="w-full max-w-[300px] sm:max-w-full h-auto object-contain"
+                  />
                 </div>
               </div>
             </div>
