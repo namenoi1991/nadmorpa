@@ -38,12 +38,12 @@ export const GuestBanner: React.FC<GuestBannerProps> = ({
   };
 
   return (
-    <div className="bg-sky-50 border-b border-sky-200 text-sky-950 px-4 py-2 text-xs sm:text-sm shrink-0">
+    <div className="bg-[#FFF0F0] border-b border-[#FF6B6B]/25 text-[#2D3436] px-4 py-2 text-xs sm:text-sm shrink-0">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <UserCheck className="w-4 h-4 text-sky-700 shrink-0" />
+          <UserCheck className="w-4 h-4 text-[#FF6B6B] shrink-0" />
           <span className="leading-snug">
-            <strong>โหมดลิงก์เชิญ (ไม่ต้องล็อกอิน)</strong> — ถ่ายรูปใบนัดและใบยาได้ • หากต้องการเพิ่มผู้ป่วยใหม่กรุณาเข้าสู่ระบบด้วย Google
+            <strong className="font-display text-[#E74C3C]">โหมดลิงก์เชิญ</strong> — ถ่ายรูปใบนัดและใบยาได้ทันที (ไม่ต้องล็อกอิน)
           </span>
         </div>
 
@@ -52,7 +52,7 @@ export const GuestBanner: React.FC<GuestBannerProps> = ({
             <button
               type="button"
               onClick={onScanAppointment}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-[#0F766E] hover:bg-teal-800 rounded transition-colors whitespace-nowrap cursor-pointer"
+              className="cozy-btn-coral inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
             >
               <Camera className="w-3.5 h-3.5" />
               ถ่ายรูปใบนัด
@@ -62,9 +62,9 @@ export const GuestBanner: React.FC<GuestBannerProps> = ({
             <button
               type="button"
               onClick={onScanMedication}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-teal-900 bg-white hover:bg-teal-50 border border-teal-300 rounded transition-colors whitespace-nowrap cursor-pointer"
+              className="cozy-btn-mint inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer"
             >
-              <Pill className="w-3.5 h-3.5 text-[#0F766E]" />
+              <Pill className="w-3.5 h-3.5" />
               ถ่ายรูปใบยา
             </button>
           )}
@@ -72,7 +72,7 @@ export const GuestBanner: React.FC<GuestBannerProps> = ({
             type="button"
             disabled={signingIn}
             onClick={() => void handleUpgradeLogin()}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-sky-900 bg-white hover:bg-sky-100 border border-sky-300 disabled:opacity-60 rounded transition-colors whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#008080] bg-white hover:bg-[#E8F8F5] border border-[#1ABC9C]/35 disabled:opacity-60 rounded-2xl transition-colors whitespace-nowrap cursor-pointer"
           >
             {signingIn ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" />

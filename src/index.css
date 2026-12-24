@@ -1,22 +1,52 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "IBM Plex Sans Thai", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-sans: "Anuphan", "Playpen Sans Thai", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Playpen Sans Thai", "Anuphan", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Cozy Mint & Coral Design Tokens */
+  --color-mint: #1ABC9C;
+  --color-mint-dark: #16A085;
+  --color-mint-soft: #E8F8F5;
+  --color-coral: #FF6B6B;
+  --color-coral-dark: #E74C3C;
+  --color-coral-soft: #FFF0F0;
+  --color-teal-header: #008080;
+  --color-cream: #FDFBF7;
+  --color-ink: #2D3436;
+  --color-muted: #636E72;
+
+  /* Harmonize existing teal utilities across modals/cards with Cozy Mint & Soft Teal */
+  --color-teal-50: #E8F8F5;
+  --color-teal-100: #D1F2EB;
+  --color-teal-200: #A3E4D7;
+  --color-teal-300: #76D7C4;
+  --color-teal-600: #1ABC9C;
+  --color-teal-700: #16A085;
+  --color-teal-800: #008080;
+  --color-teal-900: #0E6251;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
+    background-color: #FDFBF7;
+    color: #2D3436;
     scroll-behavior: smooth;
   }
 
   body {
-    background-color: #F4F6F8;
-    color: #111827;
+    background-color: #FDFBF7;
+    color: #2D3436;
     margin: 0;
   }
 
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  /* Smooth cozy rounded corners for cards/buttons across the entire app */
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -29,4 +59,43 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+.cozy-card {
+  background-color: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px -8px rgba(0, 128, 128, 0.10), 0 2px 6px -2px rgba(45, 52, 54, 0.04);
+  border: 1px solid rgba(26, 188, 156, 0.14);
+}
+
+.cozy-btn-mint {
+  font-family: var(--font-display);
+  background-color: #1ABC9C;
+  color: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px -4px rgba(26, 188, 156, 0.45);
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.cozy-btn-mint:hover {
+  background-color: #16A085;
+  transform: translateY(-1px);
+}
+
+.cozy-btn-coral {
+  font-family: var(--font-display);
+  background-color: #FF6B6B;
+  color: #FFFFFF;
+  border-radius: 16px;
+  box-shadow: 0 4px 14px -4px rgba(255, 107, 107, 0.45);
+  transition: background-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.cozy-btn-coral:hover {
+  background-color: #E74C3C;
+  transform: translateY(-1px);
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
 }

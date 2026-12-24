@@ -5,7 +5,18 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { CalendarCheck2, KeyRound, Loader2, Plus, ScanText, Users } from 'lucide-react';
+import {
+  CalendarCheck2,
+  CalendarDays,
+  CalendarRange,
+  Home,
+  KeyRound,
+  Loader2,
+  Pill,
+  Plus,
+  ScanText,
+  Users,
+} from 'lucide-react';
 import {
   auth,
   clearCalendarAccessToken,
@@ -1225,9 +1236,9 @@ function MedicalBookApp() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="flex items-center gap-2.5 text-sm text-slate-600">
-          <Loader2 className="w-4 h-4 animate-spin text-teal-700" />
+      <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center">
+        <div className="cozy-card px-6 py-4 flex items-center gap-3 text-sm text-[#008080] font-display">
+          <Loader2 className="w-5 h-5 animate-spin text-[#1ABC9C]" />
           <span>{t.loadingApp}</span>
         </div>
       </div>
@@ -1245,9 +1256,9 @@ function MedicalBookApp() {
 
   if (!profileReady || joiningFromLink || (!initialLoadDone && waitingForInitialProfiles)) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="flex items-center gap-2.5 text-sm text-slate-600">
-          <Loader2 className="w-4 h-4 animate-spin text-teal-700" />
+      <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center">
+        <div className="cozy-card px-6 py-4 flex items-center gap-3 text-sm text-[#008080] font-display">
+          <Loader2 className="w-5 h-5 animate-spin text-[#1ABC9C]" />
           <span>
             {joiningFromLink ? 'กำลังเชื่อมต่อสมุดนัดหมอจากลิงก์เชิญ...' : t.loadingPatients}
           </span>
@@ -1256,11 +1267,11 @@ function MedicalBookApp() {
     );
   }
 
-  const navItems: { id: ViewMode; label: string }[] = [
-    { id: 'list', label: t.viewList },
-    { id: 'month', label: t.viewMonth },
-    { id: 'year', label: t.viewYear },
-    { id: 'medications', label: mt.navTabLabel },
+  const navItems: { id: ViewMode; label: string; shortLabel: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: 'list', label: t.viewList, shortLabel: 'หน้าแรก', icon: Home },
+    { id: 'month', label: t.viewMonth, shortLabel: 'ปฏิทิน', icon: CalendarDays },
+    { id: 'year', label: t.viewYear, shortLabel: 'รายปี', icon: CalendarRange },
+    { id: 'medications', label: mt.navTabLabel, shortLabel: 'ยา', icon: Pill },
   ];
 
   const defaultFormPatientId =
@@ -1270,7 +1281,103 @@ function MedicalBookApp() {
 
   return (
     <>
-      <div className="min-h-screen lg:h-screen bg-[#F4F6F8] text-[#111827] flex flex-col lg:overflow-hidden">
+      <div className="min-h-screen lg:h-screen bg-[#FDFBF7] text-[#2D3436] flex flex-col lg:flex-row lg:overflow-hidden">
+      {/* Desktop Left Cozy Mint Sidebar (lg+) */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 bg-[#1ABC9C] text-white shrink-0 shadow-lg z-30">
+        {/* Brand Logo Block */}
+        <button
+          type="button"
+          onClick={() => setViewMode('list')}
+          className="px-5 pt-6 pb-5 flex items-center gap-3 text-left hover:bg-[#16A085]/50 transition-colors cursor-pointer"
+        >
+          <img
+            src="/logo.png"
+            alt="สมุดนัดหมอ"
+            className="w-12 h-12 object-contain drop-shadow-md shrink-0"
+          />
+          <div className="min-w-0">
+            <span className="font-display text-lg font-bold tracking-tight block leading-tight truncate">
+              {t.appName}
+            </span>
+            <span className="text-[11px] text-white/85 block truncate mt-0.5">
+              ตารางนัดครอบครัว
+            </span>
+          </div>
+        </button>
+
+        {/* Primary Coral CTA */}
+        <div className="px-4 pb-4">
+          <button
+            type="button"
+            onClick={() => handleOpenNewModal()}
+            className="w-full cozy-btn-coral inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold cursor-pointer"
+          >
+            <Plus className="w-4 h-4 shrink-0" />
+            <span>{t.addOrScan}</span>
+          </button>
+        </div>
+
+        {/* Navigation Menu */}
+        <nav className="flex-1 px-3 space-y-1 overflow-y-auto" aria-label={t.viewList}>
+          {navItems.map((item) => {
+            const active = viewMode === item.id;
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setViewMode(item.id)}
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl transition-all cursor-pointer font-display ${
+                  active
+                    ? 'bg-white text-[#008080] font-bold shadow-sm'
+                    : 'text-white/95 hover:bg-[#16A085] font-medium'
+                }`}
+              >
+                <Icon className="w-4 h-4 shrink-0" />
+                <span className="truncate">{item.label}</span>
+              </button>
+            );
+          })}
+
+          <div className="my-3 border-t border-white/20" />
+
+          <button
+            type="button"
+            onClick={() => openPatientModal('manage')}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl text-white/95 hover:bg-[#16A085] transition-all cursor-pointer font-display font-medium"
+          >
+            <Users className="w-4 h-4 shrink-0" />
+            <span className="truncate">{t.managePatients}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleOpenCalendarSync}
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl text-white/95 hover:bg-[#16A085] transition-all cursor-pointer font-display font-medium"
+          >
+            <CalendarCheck2 className="w-4 h-4 shrink-0" />
+            <span className="truncate">{t.syncCalendar}</span>
+          </button>
+        </nav>
+
+        {/* Sidebar Footer: Language + User Summary */}
+        <div className="p-4 mt-auto border-t border-white/20 space-y-3 bg-[#16A085]/35">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] text-white/85 truncate font-medium">
+              {patients.length} {t.patientCountSuffix} · {allAppointments.length} {t.appointmentsShort}
+            </span>
+            <div className="bg-white/95 text-[#2D3436] rounded-xl shrink-0">
+              <LanguageSwitcher variant="dropdown" />
+            </div>
+          </div>
+          <div className="text-xs text-white/90 truncate">
+            {user.displayName || user.email || 'สมาชิก (ลิงก์เชิญ)'}
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Column (Top App Bar on mobile + Banners + Workspace) */}
+      <div className="flex-1 flex flex-col min-w-0 min-h-0 lg:overflow-hidden">
       {user.isAnonymous && (
         <GuestBanner
           onNotify={showToast}
@@ -1280,109 +1387,61 @@ function MedicalBookApp() {
         />
       )}
       <InstallAppBanner />
-      {/* Top Command Header */}
-      <header className="sticky top-0 lg:static z-30 bg-white border-b-2 border-[#111827] shrink-0">
-        <div className="px-4 sm:px-7 h-16 flex items-center justify-between gap-4">
-          {/* Brand + Primary Navigation */}
-          <div className="flex items-center gap-6 sm:gap-8 min-w-0">
-            <button
-              type="button"
-              onClick={() => setViewMode('list')}
-              className="text-lg sm:text-xl font-bold tracking-tight text-[#111827] hover:text-[#0F766E] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
+
+      {/* Mobile Top Mint App Bar (< lg) */}
+      <header className="lg:hidden sticky top-0 z-30 bg-[#1ABC9C] text-white shadow-sm shrink-0">
+        <div className="px-4 h-14 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => setViewMode('list')}
+            className="flex items-center gap-2 min-w-0 cursor-pointer"
+          >
+            <img
+              src="/logo.png"
+              alt="สมุดนัดหมอ"
+              className="w-8 h-8 object-contain drop-shadow-sm shrink-0"
+            />
+            <span className="font-display text-lg font-bold tracking-tight truncate">
               {t.appName}
-            </button>
+            </span>
+          </button>
 
-            <nav className="hidden md:flex items-center gap-1" aria-label={t.viewList}>
-              {navItems.map((item) => {
-                const active = viewMode === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setViewMode(item.id)}
-                    className={`px-3.5 py-2 text-xs sm:text-[13px] rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                      active
-                        ? 'bg-[#111827] text-white font-semibold'
-                        : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F6F8] font-medium'
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-
-          {/* Header Actions */}
           <div className="flex items-center gap-2 shrink-0">
-            <LanguageSwitcher variant="dropdown" />
-            <button
-              type="button"
-              onClick={handleOpenCalendarSync}
-              title={t.calSyncTitle}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 font-mono text-xs font-semibold text-[#111827] bg-white hover:border-[#111827] border border-[#E5E7EB] rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <CalendarCheck2 className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
-              <span className="hidden xl:inline">{t.syncCalendar}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => openPatientModal('manage')}
-              title={t.managerTitle}
-              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 font-mono text-xs font-semibold text-[#111827] bg-white hover:border-[#111827] border border-[#E5E7EB] rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Users className="w-3.5 h-3.5 text-[#4B5563] shrink-0" />
-              <span className="hidden lg:inline">{t.managePatients}</span>
-            </button>
+            <div className="bg-white/95 text-[#2D3436] rounded-xl">
+              <LanguageSwitcher variant="dropdown" />
+            </div>
             <button
               type="button"
               onClick={() => handleOpenNewModal()}
-              className="inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 text-xs sm:text-[13px] font-semibold text-white bg-[#0F766E] hover:bg-teal-800 border border-[#0F766E] rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="cozy-btn-coral inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 shrink-0" />
-              <span>{t.addOrScan}</span>
+              <span>สแกน</span>
             </button>
           </div>
-        </div>
-
-        {/* Mobile View Tabs (< md) */}
-        <div className="md:hidden border-t border-[#E5E7EB] px-4 py-2 flex items-center gap-1 bg-white overflow-x-auto">
-          {navItems.map((item) => {
-            const active = viewMode === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setViewMode(item.id)}
-                className={`flex-1 px-3 py-1.5 text-xs font-semibold rounded transition-colors whitespace-nowrap cursor-pointer ${
-                  active
-                    ? 'bg-[#111827] text-white'
-                    : 'text-[#4B5563] hover:text-[#111827] hover:bg-[#F4F6F8]'
-                }`}
-              >
-                {item.label}
-              </button>
-            );
-          })}
         </div>
       </header>
 
       {/* Main Workspace */}
       {patients.length === 0 ? (
-        <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 overflow-y-auto">
+        <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 pb-24 lg:pb-10 overflow-y-auto bg-[#FDFBF7]">
           <section
             aria-label={t.welcomeTitle}
-            className="bg-white border border-[#E5E7EB] rounded-lg p-8 sm:p-12 max-w-2xl w-full text-center space-y-6"
+            className="cozy-card p-8 sm:p-12 max-w-2xl w-full text-center space-y-6 rounded-[24px]"
           >
+            <img
+              src="/logo.png"
+              alt="สมุดนัดหมอ"
+              className="w-24 h-24 object-contain mx-auto drop-shadow-md"
+            />
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold text-[#111827] tracking-tight">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#008080] tracking-tight">
                 {t.welcomeTitle}
               </h1>
-              <p className="text-sm text-[#4B5563] leading-relaxed max-w-lg mx-auto">
+              <p className="text-sm text-[#636E72] leading-relaxed max-w-lg mx-auto">
                 {t.welcomeDesc}
               </p>
-              <p className="font-mono text-xs text-[#9CA3AF]">
+              <p className="font-mono text-xs text-[#636E72]">
                 {user.displayName || user.email}
               </p>
             </div>
@@ -1391,7 +1450,7 @@ function MedicalBookApp() {
               <button
                 type="button"
                 onClick={() => handleOpenNewModal()}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0F766E] hover:bg-teal-800 rounded transition-colors whitespace-nowrap cursor-pointer"
+                className="w-full sm:w-auto cozy-btn-coral inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold whitespace-nowrap cursor-pointer"
               >
                 <ScanText className="w-4 h-4" />
                 {t.startImportSlip}
@@ -1399,29 +1458,29 @@ function MedicalBookApp() {
               <button
                 type="button"
                 onClick={() => openPatientModal('join')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-[#111827] bg-white hover:border-[#111827] border border-[#E5E7EB] rounded transition-colors whitespace-nowrap cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#008080] bg-[#E8F8F5] hover:bg-[#D1F2EB] border border-[#1ABC9C]/30 rounded-2xl transition-colors whitespace-nowrap cursor-pointer font-display"
               >
-                <KeyRound className="w-4 h-4 text-[#0F766E]" />
+                <KeyRound className="w-4 h-4 text-[#16A085]" />
                 {t.joinByCodeBtn}
               </button>
             </div>
 
-            <div className="pt-5 border-t border-[#E5E7EB] grid grid-cols-1 sm:grid-cols-2 gap-4 text-left text-xs text-[#4B5563]">
-              <div>
-                <p className="font-semibold text-[#111827]">{t.loginFeature2Title}</p>
+            <div className="pt-5 border-t border-[#1ABC9C]/15 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left text-xs text-[#636E72]">
+              <div className="bg-[#FDFBF7] p-3.5 rounded-2xl">
+                <p className="font-display font-semibold text-[#2D3436]">{t.loginFeature2Title}</p>
                 <p className="mt-1 leading-relaxed">{t.loginFeature2Desc}</p>
               </div>
-              <div>
-                <p className="font-semibold text-[#111827]">{t.loginFeature4Title}</p>
+              <div className="bg-[#FDFBF7] p-3.5 rounded-2xl">
+                <p className="font-display font-semibold text-[#2D3436]">{t.loginFeature4Title}</p>
                 <p className="mt-1 leading-relaxed">{t.loginFeature4Desc}</p>
               </div>
             </div>
           </section>
         </main>
       ) : (
-        <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[380px_1fr] xl:grid-cols-[440px_1fr] lg:overflow-hidden border-b border-[#E5E7EB]">
+        <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[410px_1fr] lg:overflow-hidden pb-20 lg:pb-0 bg-[#FDFBF7]">
           {/* Left Command Column: Patient Context + Next Appointment Target */}
-          <aside className="bg-white lg:border-r-2 border-b-2 lg:border-b-0 border-[#E5E7EB] flex flex-col min-h-0 lg:overflow-hidden">
+          <aside className="bg-white lg:border-r border-b lg:border-b-0 border-[#1ABC9C]/15 flex flex-col min-h-0 lg:overflow-hidden">
             <PatientBar
               patients={patients}
               selectedPatientId={selectedPatientId}
@@ -1481,7 +1540,7 @@ function MedicalBookApp() {
                 onNotify={showToast}
               />
             ) : (
-              <div className="flex-1 lg:overflow-y-auto px-5 sm:px-7 py-6 bg-[#F4F6F8]/50">
+              <div className="flex-1 lg:overflow-y-auto px-5 sm:px-7 py-6 bg-[#FDFBF7]">
                 {viewMode === 'month' ? (
                   <MonthCalendarView
                     year={calendarYear}
@@ -1545,14 +1604,12 @@ function MedicalBookApp() {
         </main>
       )}
 
-      {/* Bottom Utility Footer */}
-      <footer className="h-10 bg-[#111827] text-[#9CA3AF] font-mono text-[11px] flex items-center justify-between gap-4 px-4 sm:px-7 shrink-0">
+      {/* Subtle Desktop Utility Strip */}
+      <footer className="hidden lg:flex h-9 bg-[#FFFFFF] border-t border-[#1ABC9C]/15 text-[#636E72] font-mono text-[11px] items-center justify-between gap-4 px-6 shrink-0">
         <div className="flex items-center gap-3 min-w-0 truncate">
-          <span className="truncate text-[#D1D5DB]">{user.displayName || user.email}</span>
-          <span aria-hidden="true" className="hidden sm:inline">
-            ·
-          </span>
-          <span className="hidden sm:inline tabular-nums whitespace-nowrap">
+          <span className="truncate text-[#2D3436] font-sans font-medium">{t.appName} · {user.displayName || user.email || 'โหมดลิงก์เชิญ'}</span>
+          <span aria-hidden="true">·</span>
+          <span className="tabular-nums whitespace-nowrap">
             {patients.length} {t.patientCountSuffix} · {allAppointments.length}{' '}
             {t.appointmentsShort}
           </span>
@@ -1562,22 +1619,59 @@ function MedicalBookApp() {
           <button
             type="button"
             onClick={handleOpenCalendarSync}
-            className="text-[#D1D5DB] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+            className="text-[#008080] hover:text-[#1ABC9C] font-medium transition-colors whitespace-nowrap cursor-pointer"
           >
             {t.calSyncGoogleBtn}
           </button>
-          <span aria-hidden="true" className="text-[#4B5563]">
-            ·
-          </span>
+          <span aria-hidden="true" className="text-[#A3E4D7]">·</span>
           <button
             type="button"
             onClick={handleQuickDownloadIcs}
-            className="text-[#D1D5DB] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+            className="text-[#008080] hover:text-[#1ABC9C] font-medium transition-colors whitespace-nowrap cursor-pointer"
           >
             .ics
           </button>
         </div>
       </footer>
+      </div>
+
+      {/* Mobile Bottom Navigation Bar (< lg) */}
+      <nav
+        aria-label="เมนูหลักมือถือ"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#1ABC9C]/20 shadow-[0_-4px_20px_-6px_rgba(0,128,128,0.14)] px-2 pt-1.5 pb-safe flex items-center justify-around"
+      >
+        {navItems.map((item) => {
+          const active = viewMode === item.id;
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setViewMode(item.id)}
+              className={`flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-2xl transition-all min-w-[56px] cursor-pointer ${
+                active
+                  ? 'bg-[#E8F8F5] text-[#16A085] font-bold'
+                  : 'text-[#636E72] hover:text-[#008080]'
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span className="font-display text-[10px] leading-tight whitespace-nowrap">
+                {item.shortLabel}
+              </span>
+            </button>
+          );
+        })}
+        <button
+          type="button"
+          onClick={() => openPatientModal('manage')}
+          className="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[#636E72] hover:text-[#008080] transition-all min-w-[56px] cursor-pointer"
+        >
+          <Users className="w-5 h-5" />
+          <span className="font-display text-[10px] leading-tight whitespace-nowrap">
+            ผู้ป่วย
+          </span>
+        </button>
+      </nav>
       </div>
 
       {/* Modals (rendered outside overflow-hidden shell) */}

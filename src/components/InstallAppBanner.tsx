@@ -89,16 +89,16 @@ export const InstallAppBanner: React.FC = () => {
   };
 
   return (
-    <div className="bg-[#ECFDF5] border-b border-[#99F6E4] text-[#115E59] px-4 py-2 text-xs sm:text-sm">
+    <div className="bg-[#E8F8F5] border-b border-[#A3E4D7] text-[#008080] px-4 py-2 text-xs sm:text-sm shrink-0">
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <img
-            src="/icon-192.png"
-            alt="นัดหมอป๊า"
-            className="w-6 h-6 rounded-md shrink-0"
+            src="/logo.png"
+            alt="สมุดนัดหมอ"
+            className="w-6 h-6 object-contain shrink-0"
           />
           <span className="font-medium truncate">
-            ติดตั้ง <strong>นัดหมอป๊า</strong> ไว้หน้าจอมือถือ/คอม เพื่อเปิดใช้งานได้เหมือนแอป
+            ติดตั้ง <strong className="font-display">สมุดนัดหมอ</strong> ไว้หน้าจอมือถือ/คอม เพื่อเปิดได้เหมือนแอป
           </span>
         </div>
 
@@ -106,7 +106,7 @@ export const InstallAppBanner: React.FC = () => {
           <button
             type="button"
             onClick={() => void handleInstall()}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-[#0F766E] hover:bg-teal-800 rounded transition-colors cursor-pointer"
+            className="cozy-btn-mint inline-flex items-center gap-1 px-3 py-1 text-xs font-semibold cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             {isIos && !deferredPrompt ? 'วิธีติดตั้ง' : 'ติดตั้งแอป'}
@@ -114,8 +114,8 @@ export const InstallAppBanner: React.FC = () => {
           <button
             type="button"
             onClick={() => void handleCopyLineLink()}
-            title="คัดลอกลิงก์สำหรับส่งใน LINE (เปิดเบราว์เซอร์อัตโนมัติ)"
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#0F766E] bg-white hover:bg-teal-50 border border-[#99F6E4] rounded transition-colors cursor-pointer"
+            title="คัดลอกลิงก์สำหรับส่งใน LINE"
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-[#008080] bg-white hover:bg-[#FDFBF7] border border-[#1ABC9C]/35 rounded-2xl transition-colors cursor-pointer"
           >
             {copiedLineLink ? (
               <>
@@ -133,7 +133,7 @@ export const InstallAppBanner: React.FC = () => {
             type="button"
             onClick={handleDismiss}
             aria-label="ปิดแถบแนะนำการติดตั้ง"
-            className="p-1 text-[#0F766E] hover:bg-teal-100 rounded cursor-pointer"
+            className="p-1 text-[#008080] hover:bg-white/60 rounded-xl cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -141,8 +141,8 @@ export const InstallAppBanner: React.FC = () => {
       </div>
 
       {showIosGuide && isIos && (
-        <div className="max-w-7xl mx-auto mt-2 p-2.5 bg-white border border-[#99F6E4] rounded text-xs text-[#111827] leading-relaxed">
-          บน iPhone/iPad (Safari): แตะปุ่ม <strong>แชร์ (Share)</strong> ด้านล่างจอ → เลื่อนลงแล้วเลือก{' '}
+        <div className="max-w-7xl mx-auto mt-2 p-2.5 bg-white border border-[#A3E4D7] rounded-2xl text-xs text-[#2D3436] leading-relaxed">
+          บน iPhone/iPad (Safari): แตะปุ่ม <strong>แชร์ (Share)</strong> ด้านล่างจอ → เลือก{' '}
           <strong>“เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)”</strong> → กด <strong>เพิ่ม</strong>
         </div>
       )}

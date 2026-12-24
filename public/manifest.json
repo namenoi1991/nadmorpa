@@ -1,13 +1,13 @@
 {
-  "name": "นัดหมอป๊า — สมุดนัดหมอครอบครัว",
-  "short_name": "นัดหมอป๊า",
-  "description": "จัดการตารางนัดโรงพยาบาลของครอบครัว โปรไฟล์ผู้ป่วยหลายคน ตารางยา แบ่งเวรผู้ดูแล และสแกนใบนัดด้วย AI",
+  "name": "สมุดนัดหมอ — ตารางนัดหมายครอบครัว",
+  "short_name": "สมุดนัดหมอ",
+  "description": "จัดการตารางนัดหมายแพทย์ ตารางยา โปรไฟล์ผู้ป่วยหลายคน ถ่ายรูปใบนัด/ซองยาด้วย AI และส่งลิงก์ผ่าน LINE",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F4F6F8",
-  "theme_color": "#0F766E",
+  "background_color": "#FDFBF7",
+  "theme_color": "#1ABC9C",
   "lang": "th",
   "categories": ["health", "medical", "productivity", "lifestyle"],
   "icons": [
