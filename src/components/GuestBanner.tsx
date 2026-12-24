@@ -43,7 +43,7 @@ export const GuestBanner: React.FC<GuestBannerProps> = ({
         <div className="flex items-center gap-2 min-w-0">
           <UserCheck className="w-4 h-4 text-[#FF6B6B] shrink-0" />
           <span className="leading-snug">
-            <strong className="font-display text-[#E74C3C]">โหมดลิงก์เชิญ</strong> — ถ่ายรูปใบนัดและใบยาได้ทันที (ไม่ต้องล็อกอิน)
+            <strong className="font-heading text-[#E74C3C]">โหมดลิงก์เชิญ</strong> — ถ่ายรูปใบนัดและใบยาได้ทันที (ไม่ต้องล็อกอิน)
           </span>
         </div>
 

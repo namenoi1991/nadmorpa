@@ -63,6 +63,8 @@ import {
 import { CompressedSlipImage, LIMITS, normalizeHospitalName } from './utils/validation';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { LoginScreen } from './components/LoginScreen';
+import { BrandWordmark } from './components/BrandWordmark';
+import { HeroBannerIllustration } from './components/HeroBannerIllustration';
 import { GuestBanner } from './components/GuestBanner';
 import { InstallAppBanner } from './components/InstallAppBanner';
 import { PatientBar } from './components/PatientBar';
@@ -1237,7 +1239,7 @@ function MedicalBookApp() {
   if (!authReady) {
     return (
       <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center">
-        <div className="cozy-card px-6 py-4 flex items-center gap-3 text-sm text-[#008080] font-display">
+        <div className="cozy-card px-6 py-4 flex items-center gap-3 text-sm text-[#008080] font-heading">
           <Loader2 className="w-5 h-5 animate-spin text-[#1ABC9C]" />
           <span>{t.loadingApp}</span>
         </div>
@@ -1257,7 +1259,7 @@ function MedicalBookApp() {
   if (!profileReady || joiningFromLink || (!initialLoadDone && waitingForInitialProfiles)) {
     return (
       <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center">
-        <div className="cozy-card px-6 py-4 flex items-center gap-3 text-sm text-[#008080] font-display">
+        <div className="cozy-card px-6 py-4 flex items-center gap-3 text-sm text-[#008080] font-heading">
           <Loader2 className="w-5 h-5 animate-spin text-[#1ABC9C]" />
           <span>
             {joiningFromLink ? 'กำลังเชื่อมต่อสมุดนัดหมอจากลิงก์เชิญ...' : t.loadingPatients}
@@ -1284,25 +1286,18 @@ function MedicalBookApp() {
       <div className="min-h-screen lg:h-screen bg-[#FDFBF7] text-[#2D3436] flex flex-col lg:flex-row lg:overflow-hidden">
       {/* Desktop Left Cozy Mint Sidebar (lg+) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 bg-[#1ABC9C] text-white shrink-0 shadow-lg z-30">
-        {/* Brand Logo Block */}
+        {/* Horizontal In-App Brand Wordmark */}
         <button
           type="button"
           onClick={() => setViewMode('list')}
-          className="px-5 pt-6 pb-5 flex items-center gap-3 text-left hover:bg-[#16A085]/50 transition-colors cursor-pointer"
+          className="px-5 pt-6 pb-5 flex items-center text-left hover:bg-[#16A085]/50 transition-colors cursor-pointer"
         >
-          <img
-            src="/logo.png"
-            alt="สมุดนัดหมอ"
-            className="w-12 h-12 object-contain drop-shadow-md shrink-0"
+          <BrandWordmark
+            variant="light"
+            size="md"
+            label={t.appName}
+            subtitle="ตารางนัดครอบครัว"
           />
-          <div className="min-w-0">
-            <span className="font-display text-lg font-bold tracking-tight block leading-tight truncate">
-              {t.appName}
-            </span>
-            <span className="text-[11px] text-white/85 block truncate mt-0.5">
-              ตารางนัดครอบครัว
-            </span>
-          </div>
         </button>
 
         {/* Primary Coral CTA */}
@@ -1327,7 +1322,7 @@ function MedicalBookApp() {
                 key={item.id}
                 type="button"
                 onClick={() => setViewMode(item.id)}
-                className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl transition-all cursor-pointer font-display ${
+                className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl transition-all cursor-pointer font-heading ${
                   active
                     ? 'bg-white text-[#008080] font-bold shadow-sm'
                     : 'text-white/95 hover:bg-[#16A085] font-medium'
@@ -1344,7 +1339,7 @@ function MedicalBookApp() {
           <button
             type="button"
             onClick={() => openPatientModal('manage')}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl text-white/95 hover:bg-[#16A085] transition-all cursor-pointer font-display font-medium"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl text-white/95 hover:bg-[#16A085] transition-all cursor-pointer font-heading font-medium"
           >
             <Users className="w-4 h-4 shrink-0" />
             <span className="truncate">{t.managePatients}</span>
@@ -1353,7 +1348,7 @@ function MedicalBookApp() {
           <button
             type="button"
             onClick={handleOpenCalendarSync}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl text-white/95 hover:bg-[#16A085] transition-all cursor-pointer font-display font-medium"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl text-white/95 hover:bg-[#16A085] transition-all cursor-pointer font-heading font-medium"
           >
             <CalendarCheck2 className="w-4 h-4 shrink-0" />
             <span className="truncate">{t.syncCalendar}</span>
@@ -1394,16 +1389,13 @@ function MedicalBookApp() {
           <button
             type="button"
             onClick={() => setViewMode('list')}
-            className="flex items-center gap-2 min-w-0 cursor-pointer"
+            className="flex items-center min-w-0 cursor-pointer"
           >
-            <img
-              src="/logo.png"
-              alt="สมุดนัดหมอ"
-              className="w-8 h-8 object-contain drop-shadow-sm shrink-0"
+            <BrandWordmark
+              variant="light"
+              size="sm"
+              label={t.appName}
             />
-            <span className="font-display text-lg font-bold tracking-tight truncate">
-              {t.appName}
-            </span>
           </button>
 
           <div className="flex items-center gap-2 shrink-0">
@@ -1427,15 +1419,11 @@ function MedicalBookApp() {
         <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 pb-24 lg:pb-10 overflow-y-auto bg-[#FDFBF7]">
           <section
             aria-label={t.welcomeTitle}
-            className="cozy-card p-8 sm:p-12 max-w-2xl w-full text-center space-y-6 rounded-[24px]"
+            className="cozy-card p-8 sm:p-10 max-w-2xl w-full text-center space-y-6 rounded-[24px]"
           >
-            <img
-              src="/logo.png"
-              alt="สมุดนัดหมอ"
-              className="w-24 h-24 object-contain mx-auto drop-shadow-md"
-            />
+            <HeroBannerIllustration className="w-full max-w-[280px] h-auto mx-auto" />
             <div className="space-y-2">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#008080] tracking-tight">
+              <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#008080] tracking-tight">
                 {t.welcomeTitle}
               </h1>
               <p className="text-sm text-[#636E72] leading-relaxed max-w-lg mx-auto">
@@ -1458,7 +1446,7 @@ function MedicalBookApp() {
               <button
                 type="button"
                 onClick={() => openPatientModal('join')}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#008080] bg-[#E8F8F5] hover:bg-[#D1F2EB] border border-[#1ABC9C]/30 rounded-2xl transition-colors whitespace-nowrap cursor-pointer font-display"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-[#008080] bg-[#E8F8F5] hover:bg-[#D1F2EB] border border-[#1ABC9C]/30 rounded-2xl transition-colors whitespace-nowrap cursor-pointer font-heading"
               >
                 <KeyRound className="w-4 h-4 text-[#16A085]" />
                 {t.joinByCodeBtn}
@@ -1467,11 +1455,11 @@ function MedicalBookApp() {
 
             <div className="pt-5 border-t border-[#1ABC9C]/15 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left text-xs text-[#636E72]">
               <div className="bg-[#FDFBF7] p-3.5 rounded-2xl">
-                <p className="font-display font-semibold text-[#2D3436]">{t.loginFeature2Title}</p>
+                <p className="font-heading font-semibold text-[#2D3436]">{t.loginFeature2Title}</p>
                 <p className="mt-1 leading-relaxed">{t.loginFeature2Desc}</p>
               </div>
               <div className="bg-[#FDFBF7] p-3.5 rounded-2xl">
-                <p className="font-display font-semibold text-[#2D3436]">{t.loginFeature4Title}</p>
+                <p className="font-heading font-semibold text-[#2D3436]">{t.loginFeature4Title}</p>
                 <p className="mt-1 leading-relaxed">{t.loginFeature4Desc}</p>
               </div>
             </div>
@@ -1655,7 +1643,7 @@ function MedicalBookApp() {
               }`}
             >
               <Icon className="w-5 h-5" />
-              <span className="font-display text-[10px] leading-tight whitespace-nowrap">
+              <span className="font-heading text-[10px] leading-tight whitespace-nowrap">
                 {item.shortLabel}
               </span>
             </button>
@@ -1667,7 +1655,7 @@ function MedicalBookApp() {
           className="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[#636E72] hover:text-[#008080] transition-all min-w-[56px] cursor-pointer"
         >
           <Users className="w-5 h-5" />
-          <span className="font-display text-[10px] leading-tight whitespace-nowrap">
+          <span className="font-heading text-[10px] leading-tight whitespace-nowrap">
             ผู้ป่วย
           </span>
         </button>

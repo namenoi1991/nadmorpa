@@ -4,6 +4,8 @@ import { signInWithGoogle } from '../firebase';
 import { useLanguage } from '../i18n/LanguageContext';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { InAppBrowserBanner } from './InAppBrowserBanner';
+import { BrandWordmark } from './BrandWordmark';
+import { HeroBannerIllustration } from './HeroBannerIllustration';
 
 interface LoginScreenProps {
   guestJoinError?: string | null;
@@ -51,24 +53,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-[#2D3436] flex flex-col">
-      {/* Cozy Mint Top App Bar */}
+      {/* Cozy Mint Top Bar with Horizontal In-App Brand Wordmark (single logo placement) */}
       <header className="w-full bg-[#1ABC9C] text-white shadow-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img
-              src="/logo.png"
-              alt="สมุดนัดหมอ"
-              className="w-10 h-10 object-contain drop-shadow-sm shrink-0"
-            />
-            <div className="min-w-0">
-              <span className="font-display text-lg sm:text-xl font-bold tracking-tight whitespace-nowrap block leading-tight">
-                {t.appName}
-              </span>
-              <span className="text-[11px] text-white/90 hidden sm:block truncate leading-tight">
-                {t.appSubtitle}
-              </span>
-            </div>
-          </div>
+          <BrandWordmark
+            variant="light"
+            size="md"
+            label={t.appName}
+          />
 
           <div className="flex items-center gap-2 shrink-0">
             <div className="bg-white/95 text-[#2D3436] rounded-xl">
@@ -78,7 +70,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               type="button"
               onClick={handleSignIn}
               disabled={loading}
-              className="hidden sm:inline-flex font-display px-4 py-2 text-xs sm:text-sm font-semibold text-[#008080] bg-white hover:bg-[#E8F8F5] disabled:opacity-60 rounded-2xl shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex font-heading px-4 py-2 text-xs sm:text-sm font-semibold text-[#008080] bg-white hover:bg-[#E8F8F5] disabled:opacity-60 rounded-2xl shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               {loading ? t.loginSigningIn : t.loginButton}
             </button>
@@ -86,32 +78,33 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 sm:py-14">
-        <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          {/* Left Hero Column */}
+      <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
+        <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left Hero Column: Editorial Banner + Headline (NO duplicate logo!) */}
           <div className="lg:col-span-7 space-y-6">
-            <div className="flex items-center gap-4">
-              <img
-                src="/logo.png"
-                alt="โลโก้สมุดนัดหมอ"
-                className="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-md shrink-0"
-              />
-              <div>
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F0] text-[#FF6B6B] text-xs font-semibold mb-1.5">
-                  <Heart className="w-3.5 h-3.5 fill-current" />
-                  ดูแลสุขภาพคนในบ้านด้วยกัน
-                </span>
-                <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#008080] leading-tight">
-                  {t.loginTitle}
-                </h1>
+            {/* Redesigned Hero Banner Card */}
+            <div className="cozy-card overflow-hidden rounded-[24px] bg-gradient-to-br from-[#FDFBF7] via-[#F2FBF8] to-[#E8F8F5] border border-[#A3E4D7]/50">
+              <div className="grid grid-cols-1 sm:grid-cols-12 items-center">
+                <div className="sm:col-span-7 p-6 sm:p-7 space-y-3">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F0] text-[#FF6B6B] text-xs font-medium">
+                    <Heart className="w-3.5 h-3.5 fill-current shrink-0" />
+                    ดูแลสุขภาพคนในบ้านด้วยกัน
+                  </span>
+                  <h1 className="font-heading text-2xl sm:text-[28px] font-bold tracking-tight text-[#008080] leading-snug">
+                    รวมทุกนัดหมอและตารางยาของครอบครัวไว้ในที่เดียว
+                  </h1>
+                  <p className="text-sm text-[#636E72] leading-relaxed">
+                    {t.loginSubtitle}
+                  </p>
+                </div>
+                <div className="sm:col-span-5 flex items-center justify-center p-4 sm:p-5">
+                  <HeroBannerIllustration className="w-full max-w-[260px] h-auto" />
+                </div>
               </div>
             </div>
 
-            <p className="text-sm sm:text-base text-[#636E72] leading-relaxed max-w-xl">
-              {t.loginSubtitle}
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+            {/* 4 Core Features Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {features.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -123,7 +116,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                       <Icon className="w-5 h-5" />
                     </div>
                     <div className="min-w-0">
-                      <h2 className="font-display text-sm font-semibold text-[#2D3436]">
+                      <h2 className="font-heading text-sm font-semibold text-[#2D3436]">
                         {item.title}
                       </h2>
                       <p className="text-xs text-[#636E72] mt-1 leading-relaxed">{item.desc}</p>
@@ -137,7 +130,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           {/* Right Sign-In Card */}
           <div className="lg:col-span-5">
             <div className="cozy-card p-7 sm:p-8 rounded-[24px]">
-              <h2 className="font-display text-xl font-bold text-[#008080] mb-2">
+              <h2 className="font-heading text-xl font-bold text-[#008080] mb-2">
                 {t.loginButton}
               </h2>
               <p className="text-sm text-[#636E72] leading-relaxed mb-6">

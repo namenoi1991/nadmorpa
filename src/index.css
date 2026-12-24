@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Anuphan", "Playpen Sans Thai", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Playpen Sans Thai", "Anuphan", ui-sans-serif, system-ui, sans-serif;
+  /* Body copy: Anuphan | Headlines & UI Titles: IBM Plex Sans Thai | Logo wordmark ONLY: Playpen Sans Thai */
+  --font-sans: "Anuphan", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-heading: "IBM Plex Sans Thai", "Anuphan", ui-sans-serif, system-ui, sans-serif;
+  --font-logo: "Playpen Sans Thai", "IBM Plex Sans Thai", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Cozy Mint & Coral Design Tokens */
@@ -37,16 +39,21 @@
   }
 
   body {
+    font-family: var(--font-sans);
     background-color: #FDFBF7;
     color: #2D3436;
     margin: 0;
   }
 
-  h1, h2, h3, .font-display {
-    font-family: var(--font-display);
+  h1, h2, h3, h4, .font-heading {
+    font-family: var(--font-heading);
   }
 
-  /* Smooth cozy rounded corners for cards/buttons across the entire app */
+  /* Playpen Sans Thai reserved STRICTLY for the "สมุดนัดหมอ" brand wordmark */
+  .font-logo {
+    font-family: var(--font-logo);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
@@ -69,7 +76,7 @@
 }
 
 .cozy-btn-mint {
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   background-color: #1ABC9C;
   color: #FFFFFF;
   border-radius: 16px;
@@ -83,7 +90,7 @@
 }
 
 .cozy-btn-coral {
-  font-family: var(--font-display);
+  font-family: var(--font-heading);
   background-color: #FF6B6B;
   color: #FFFFFF;
   border-radius: 16px;

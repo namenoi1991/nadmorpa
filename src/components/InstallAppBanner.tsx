@@ -93,12 +93,12 @@ export const InstallAppBanner: React.FC = () => {
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <img
-            src="/logo.png"
-            alt="สมุดนัดหมอ"
-            className="w-6 h-6 object-contain shrink-0"
+            src="/icon-192.png"
+            alt="ไอคอนแอปสมุดนัดหมอ"
+            className="w-6 h-6 rounded-md shrink-0"
           />
           <span className="font-medium truncate">
-            ติดตั้ง <strong className="font-display">สมุดนัดหมอ</strong> ไว้หน้าจอมือถือ/คอม เพื่อเปิดได้เหมือนแอป
+            ติดตั้ง <strong className="font-heading">สมุดนัดหมอ</strong> ไว้หน้าจอมือถือ/คอม เพื่อเปิดได้เหมือนแอป
           </span>
         </div>
 
