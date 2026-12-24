@@ -112,8 +112,10 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
   const [altNameDraftByPatient, setAltNameDraftByPatient] = useState<Record<string, string>>({});
   const [savingAltNamesId, setSavingAltNamesId] = useState<string | null>(null);
 
-  // Share code copy & member preview
+  // Share code & LINE invite link copy & member preview
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
+  const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
+  const isGuest = user.isAnonymous;
   const [expandedMembersId, setExpandedMembersId] = useState<string | null>(null);
   const [membersByPatient, setMembersByPatient] = useState<Record<string, PatientMember[]>>({});
   const [loadingMembersId, setLoadingMembersId] = useState<string | null>(null);
@@ -157,9 +159,6 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
   }, [isOpen, initialTab, focusPatientId]);
 
   if (!isOpen) return null;
-
-  const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
-  const isGuest = user.isAnonymous;
 
   const handleCopyInviteLink = async (patient: PatientView) => {
     const inviteUrl = buildPatientJoinUrl(patient.shareCode, undefined, { action: 'scan' });
