@@ -46,12 +46,20 @@ export function buildLineShareUrl(rawUrl?: string): string {
   return buildExternalBrowserUrl(rawUrl);
 }
 
-export function buildPatientJoinUrl(shareCode: string, origin?: string): string {
+export function buildPatientJoinUrl(
+  shareCode: string,
+  origin?: string,
+  options?: { scan?: boolean },
+): string {
   const base = (
     origin ?? (typeof window !== 'undefined' ? window.location.origin : '')
   ).replace(/\/+$/, '');
   const code = shareCode.trim().toUpperCase();
-  return `${base}/?join=${encodeURIComponent(code)}`;
+  const params = new URLSearchParams({ join: code });
+  if (options?.scan) {
+    params.set('action', 'scan');
+  }
+  return `${base}/?${params.toString()}`;
 }
 
 export function buildLineShareMessageUrl(message: string): string {

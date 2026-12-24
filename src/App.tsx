@@ -198,6 +198,18 @@ function MedicalBookApp() {
       return null;
     }
   });
+  const [pendingActionScan, setPendingActionScan] = useState<boolean>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('action') === 'scan') {
+        sessionStorage.setItem('nadmorpa_pending_action_scan', '1');
+        return true;
+      }
+      return sessionStorage.getItem('nadmorpa_pending_action_scan') === '1';
+    } catch {
+      return false;
+    }
+  });
   const [joiningFromLink, setJoiningFromLink] = useState(false);
   const [guestJoinError, setGuestJoinError] = useState<string | null>(null);
 
@@ -277,8 +289,16 @@ function MedicalBookApp() {
         try {
           sessionStorage.removeItem('nadmorpa_pending_join_code');
           const url = new URL(window.location.href);
+          let changed = false;
           if (url.searchParams.has('join')) {
             url.searchParams.delete('join');
+            changed = true;
+          }
+          if (url.searchParams.has('action')) {
+            url.searchParams.delete('action');
+            changed = true;
+          }
+          if (changed) {
             window.history.replaceState({}, '', url.pathname + url.search + url.hash);
           }
         } catch {
@@ -289,8 +309,10 @@ function MedicalBookApp() {
       .catch((err: unknown) => {
         if (!active) return;
         setPendingJoinCode(null);
+        setPendingActionScan(false);
         try {
           sessionStorage.removeItem('nadmorpa_pending_join_code');
+          sessionStorage.removeItem('nadmorpa_pending_action_scan');
         } catch {
           // ignore
         }
@@ -739,6 +761,21 @@ function MedicalBookApp() {
       setInitialLoadDone(true);
     }
   }, [profileReady, waitingForInitialProfiles]);
+
+  // Auto-open the Scan/Camera slip modal when arriving via a LINE ?join=CODE&action=scan link
+  useEffect(() => {
+    if (!pendingActionScan || !initialLoadDone || joiningFromLink || pendingJoinCode) return;
+    if (patients.length === 0) return;
+    setPendingActionScan(false);
+    try {
+      sessionStorage.removeItem('nadmorpa_pending_action_scan');
+    } catch {
+      // ignore storage errors
+    }
+    setEditingAppointment(null);
+    setFormDefaultDate(undefined);
+    setFormModalOpen(true);
+  }, [pendingActionScan, initialLoadDone, joiningFromLink, pendingJoinCode, patients.length]);
 
   // Handlers
   const openPatientModal = (tab: PatientModalTab, focusPatientId?: string) => {
