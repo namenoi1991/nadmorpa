@@ -217,7 +217,7 @@ export function formatThaiDateFull(iso: string, lang: AppLanguage = 'th'): strin
 }
 
 export function formatTimeDisplay(time: string, lang: AppLanguage = 'th'): string {
-  return lang === 'th' ? `${time} น.` : time;
+  return lang === 'th' ? `${time}\u00A0น.` : time;
 }
 
 export function diffDaysFromReference(targetISO: string, referenceISO: string): number {

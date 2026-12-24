@@ -205,9 +205,12 @@ export const UpcomingHero: React.FC<UpcomingHeroProps> = ({
               {shownDepartment}
             </h3>
 
-            <div className="font-mono text-sm sm:text-[15px] font-semibold text-[#4B5563] tabular-nums mb-4">
-              {formatThaiDateFull(nearestAppointment.date, lang)} ·{' '}
-              {formatTimeDisplay(nearestAppointment.time, lang)}
+            <div className="font-mono text-sm sm:text-[15px] font-semibold text-[#4B5563] tabular-nums mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+              <span>{formatThaiDateFull(nearestAppointment.date, lang)}</span>
+              <span className="inline-flex items-center gap-1 whitespace-nowrap text-[#008080] bg-[#E8F8F5] border border-[#A3E4D7] px-2.5 py-0.5 rounded-lg text-xs sm:text-sm font-bold shrink-0">
+                <Clock className="w-3.5 h-3.5 shrink-0" />
+                {formatTimeDisplay(nearestAppointment.time, lang)}
+              </span>
             </div>
 
             {/* Hospital / Doctor / HN Meta Box */}
