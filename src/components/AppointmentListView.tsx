@@ -372,7 +372,7 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
   return (
     <div className="flex-1 flex flex-col bg-[#C6EEE6] min-h-0 lg:overflow-hidden">
       {/* Clean Filter Bar (no squished search input or clipped tabs on mobile!) */}
-      <div className="px-4 sm:px-7 py-3.5 border-b-2 border-[#B2D1C9] bg-white shadow-[0_2px_10px_-4px_rgba(14,98,81,0.12)] space-y-2.5 shrink-0">
+      <div className="px-3 sm:px-7 py-3.5 border-b-2 border-[#B2D1C9] bg-white shadow-[0_2px_10px_-4px_rgba(14,98,81,0.12)] space-y-2.5 shrink-0">
         {/* Row 1: Full-width Equal Status Segmented Pills */}
         <div
           className="grid grid-cols-4 gap-1 p-1 bg-[#DCEBE7] border border-[#A7CFC6] rounded-2xl w-full"
@@ -395,7 +395,7 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-1.5 py-1.5 text-[11px] sm:text-xs font-heading font-semibold rounded-xl transition-all whitespace-nowrap tabular-nums cursor-pointer ${
+                className={`px-0.5 sm:px-1.5 py-2 text-[11px] sm:text-xs font-heading font-semibold rounded-xl transition-all whitespace-nowrap tabular-nums cursor-pointer ${
                   active
                     ? 'bg-white text-[#008080] border border-[#8FC7BB] shadow-xs'
                     : 'text-[#4D6166] hover:text-[#008080] border border-transparent'
