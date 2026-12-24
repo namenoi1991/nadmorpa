@@ -301,7 +301,7 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
     signOut: 'ออกจากระบบ',
     managePatients: 'ดูแลผู้ป่วย',
     syncCalendar: 'ซิงก์ปฏิทิน',
-    importSlip: 'นำเข้าใบนัด',
+    importSlip: 'สแกนใบนัด/ใบยา',
     addOrScan: 'เพิ่มนัด/สแกน AI',
     languageLabel: 'ภาษา',
     selectLanguage: 'เลือกภาษาการใช้งาน',
@@ -322,7 +322,7 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
 
     welcomeTitle: 'เริ่มต้นใช้งานสมุดนัดหมอ',
     welcomeDesc: 'ถ่ายรูปใบนัดแพทย์เพื่อสร้างโปรไฟล์และเพิ่มนัดอัตโนมัติ หรือกรอกรหัสแชร์จากคนในครอบครัว',
-    startImportSlip: 'นำเข้าใบนัดด้วย AI',
+    startImportSlip: 'สแกนใบนัด / ใบยาด้วย AI',
     joinByCodeBtn: 'เข้าร่วมด้วยรหัสแชร์',
     createProfileManually: 'สร้างโปรไฟล์ผู้ป่วยเอง',
 
@@ -339,7 +339,7 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
 
     nextUpcomingLabel: 'นัดหมายถัดไปที่ใกล้ที่สุด',
     noUpcomingTitle: 'ยังไม่มีนัดหมายที่กำลังจะมาถึง',
-    noUpcomingDesc: 'กดปุ่ม "นำเข้าใบนัด" เพื่อถ่ายรูปใบนัดให้ AI บันทึกให้ทันที',
+    noUpcomingDesc: 'กดปุ่ม "สแกนใบนัด/ใบยา" เพื่อถ่ายรูปใบนัดให้ AI บันทึกให้ทันที',
     timeSuffix: 'น.',
     hnLabel: 'HN',
     clinicLocationLabel: 'จุดตรวจ/ตึก',
@@ -416,7 +416,7 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
 
     formTitleCreate: 'เพิ่มนัดหมายใหม่',
     formTitleEdit: 'แก้ไขนัดหมาย',
-    formTitleImport: 'นำเข้าใบนัดด้วย AI',
+    formTitleImport: 'สแกนใบนัด / ใบยาด้วย AI',
     scanPromptTitle: 'ถ่ายรูปหรือเลือกรูปใบนัดแพทย์',
     scanPromptDesc: 'AI รองรับใบนัดทุกภาษา อ่านวันที่ โรงพยาบาล แผนก เลข HN และจับคู่โปรไฟล์ผู้ป่วยเดิมให้อัตโนมัติ',
     takePhotoBtn: 'ถ่ายรูปใบนัด',
@@ -456,7 +456,7 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
     savingBtn: 'กำลังบันทึก...',
     requiredFieldNotice: 'กรุณากรอกข้อมูลในช่องที่มีเครื่องหมาย * ให้ครบถ้วน',
 
-    managerTitle: 'ดูแลผู้ป่วย & ตั้งค่า',
+    managerTitle: 'ผู้ป่วย & แชร์',
     managerSubtitle: 'จัดการโปรไฟล์ผู้ป่วย ชื่อในภาษาอื่นๆ ประวัติโรงพยาบาล/HN รหัสแชร์ และภาษาแอป',
     tabMyPatients: 'รายชื่อผู้ป่วย',
     tabJoinCode: 'เข้าร่วมด้วยรหัส',

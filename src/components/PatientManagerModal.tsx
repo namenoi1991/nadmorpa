@@ -4,6 +4,8 @@ import {
   AlertTriangle,
   Building2,
   Check,
+  ChevronDown,
+  ChevronUp,
   Copy,
   Edit3,
   Globe,
@@ -115,6 +117,7 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
   // Share code & LINE invite link copy & member preview
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
   const [copiedLinkId, setCopiedLinkId] = useState<string | null>(null);
+  const [expandedDetailsByPatient, setExpandedDetailsByPatient] = useState<Record<string, boolean>>({});
   const isGuest = user.isAnonymous;
   const [expandedMembersId, setExpandedMembersId] = useState<string | null>(null);
   const [membersByPatient, setMembersByPatient] = useState<Record<string, PatientMember[]>>({});
@@ -444,45 +447,50 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
       aria-modal="true"
       aria-label={t.managerTitle}
     >
-      <div className="bg-white border border-slate-200 rounded-xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0">
+      <div className="bg-[#FDFBF7] border border-[#A3E4D7]/60 rounded-[24px] w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+        {/* Clean Header */}
+        <div className="px-5 py-4 bg-white border-b border-[#1ABC9C]/15 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Users className="w-5 h-5 text-teal-700 shrink-0" />
+            <div className="w-9 h-9 rounded-2xl bg-[#E8F8F5] text-[#16A085] flex items-center justify-center shrink-0">
+              <Users className="w-5 h-5" />
+            </div>
             <div className="min-w-0">
-              <h2 className="text-base font-bold text-slate-900 truncate">{t.managerTitle}</h2>
-              <p className="text-xs text-slate-500 truncate">
-                {user.displayName || 'User'} · {user.email}
+              <h2 className="font-heading text-base sm:text-lg font-bold text-[#008080] leading-tight whitespace-nowrap">
+                {t.managerTitle}
+              </h2>
+              <p className="text-xs text-[#636E72] truncate">
+                {user.displayName || user.email || 'โหมดลิงก์เชิญ'}
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={onSignOut}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-50 border border-rose-200 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              title={t.signOut}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[#E74C3C] hover:bg-[#FFF0F0] border border-[#FF6B6B]/30 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
             >
-              <LogOut className="w-3.5 h-3.5" />
-              {t.signOut}
+              <LogOut className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">{t.signOut}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label={t.closeBtn}
-              className="p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+              className="p-2 text-[#636E72] hover:text-[#2D3436] hover:bg-[#FDFBF7] rounded-xl transition-colors cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="px-6 pt-4 pb-0 border-b border-slate-200 flex items-center gap-6 shrink-0 overflow-x-auto">
+        <div className="px-4 sm:px-6 pt-3 pb-0 bg-white border-b border-[#1ABC9C]/15 flex items-center gap-4 sm:gap-6 shrink-0 overflow-x-auto">
           {(
             [
               { id: 'manage', label: `${t.tabMyPatients} (${patients.length})`, icon: Users },
-              { id: 'create', label: t.importSlip, icon: ScanText },
-              { id: 'join', label: t.tabJoinCode, icon: KeyRound },
+              { id: 'create', label: 'สแกนใบนัด/ใบยา', icon: ScanText },
+              { id: 'join', label: 'รหัสเชิญ', icon: KeyRound },
             ] as const
           ).map((item) => {
             const active = tab === item.id;
@@ -495,13 +503,13 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
                   setTab(item.id);
                   setError(null);
                 }}
-                className={`inline-flex items-center gap-1.5 pb-3 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`font-heading inline-flex items-center gap-1.5 pb-3 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
-                    ? 'border-teal-700 text-teal-800'
-                    : 'border-transparent text-slate-600 hover:text-slate-900'
+                    ? 'border-[#1ABC9C] text-[#008080]'
+                    : 'border-transparent text-[#636E72] hover:text-[#2D3436]'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4 shrink-0" />
                 {item.label}
               </button>
             );
@@ -509,31 +517,37 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
         </div>
 
         {/* Scrollable Content */}
-        <div className="p-6 overflow-y-auto space-y-5 flex-1">
+        <div className="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1">
           {error && (
             <div
               role="alert"
-              className="p-3.5 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg"
+              className="p-3.5 text-sm text-[#E74C3C] bg-[#FFF0F0] border border-[#FF6B6B]/40 rounded-2xl"
             >
               {error}
             </div>
           )}
 
-          {/* TAB 1: Manage Existing Patients + Language Settings */}
+          {/* TAB 1: Manage Existing Patients + Compact Single-Button Language Switcher */}
           {tab === 'manage' && (
             <div className="space-y-4">
-              {/* App Display Language Settings */}
-              <div className="border border-slate-200 rounded-xl p-4 bg-slate-50/60 space-y-3">
-                <div className="flex items-start gap-2">
-                  <Globe className="w-4 h-4 text-teal-700 shrink-0 mt-0.5" />
-                  <div>
-                    <h3 className="text-xs font-bold text-slate-900">
-                      {t.appLanguageSettingTitle}
+              {/* Compact Language Setting Bar (1 button dropdown instead of bulky 6-button grid) */}
+              <div className="bg-white border border-[#A3E4D7]/55 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-[#E8F8F5] text-[#16A085] flex items-center justify-center shrink-0">
+                    <Globe className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-heading text-xs sm:text-sm font-semibold text-[#2D3436] leading-tight">
+                      ภาษาในแอป
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">{t.appLanguageSettingDesc}</p>
+                    <p className="text-[11px] text-[#636E72] truncate">
+                      กดปุ่มเพื่อเลือกภาษาเมนูและปฏิทิน
+                    </p>
                   </div>
                 </div>
-                <LanguageSwitcher variant="grid" />
+                <div className="shrink-0">
+                  <LanguageSwitcher variant="dropdown" />
+                </div>
               </div>
 
               {patients.length === 0 ? (
@@ -572,67 +586,104 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
                   const altDraft = altNameDraftByPatient[patient.id] || '';
                   const isSavingAlt = savingAltNamesId === patient.id;
 
+                  const isDetailsExpanded = Boolean(expandedDetailsByPatient[patient.id]) || isEditingNick || isEditingOwner;
+                  const primaryHN = patient.hospitalRecords.find((r) => r.hn.trim())?.hn.trim() || '';
+
                   return (
                     <div
                       key={patient.id}
-                      className="border border-slate-200 rounded-xl p-5 bg-white space-y-4"
+                      className="cozy-card p-4 sm:p-5 bg-white space-y-3.5"
                     >
-                      {/* Title & Role */}
-                      <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+                      {/* Clean Card Headline & Role Pill */}
+                      <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                            <h3 className="text-base font-bold text-slate-900">
-                              {formatPatientDisplay(patient)}
-                            </h3>
-                            <span className="text-xs text-slate-400">·</span>
-                            <span
-                              className={`text-xs font-semibold ${
-                                isOwner ? 'text-teal-700' : 'text-sky-700'
-                              }`}
-                            >
-                              {isOwner ? t.ownerBadge : t.sharedBadge}
-                            </span>
-                          </div>
-                          {patient.notes && (
-                            <p className="text-xs text-slate-600 mt-1">{patient.notes}</p>
+                          <h3 className="font-heading text-lg font-bold text-[#2D3436] leading-snug">
+                            {patient.nickname ? patient.nickname : patient.fullName}
+                          </h3>
+                          {patient.nickname && (
+                            <p className="text-xs text-[#636E72] mt-0.5 truncate">
+                              {patient.fullName}
+                            </p>
+                          )}
+                          {(primaryHN || patient.notes) && (
+                            <p className="text-xs text-[#636E72] mt-1 font-mono tabular-nums">
+                              {primaryHN ? (/^hn/i.test(primaryHN) ? primaryHN : `HN ${primaryHN}`) : ''}
+                              {primaryHN && patient.notes ? ' · ' : ''}
+                              {patient.notes ? <span className="font-sans">{patient.notes}</span> : null}
+                            </p>
                           )}
                         </div>
-
-                        <div className="flex flex-wrap items-center gap-2 shrink-0">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onClose();
-                              onOpenAddMedication(patient.id);
-                            }}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                          >
-                            <Pill className="w-3.5 h-3.5" />
-                            {mt.addOrScanBtn}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onClose();
-                              onViewPatientMedications(patient.id);
-                            }}
-                            className="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                          >
-                            {mt.navTabLabel}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              onSelectPatient(patient.id);
-                              onClose();
-                            }}
-                            className="px-3 py-1.5 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
-                          >
-                            {t.viewDetails}
-                          </button>
-                        </div>
+                        <span
+                          className={`text-[11px] font-semibold px-2.5 py-1 rounded-full whitespace-nowrap shrink-0 ${
+                            isOwner
+                              ? 'bg-[#E8F8F5] text-[#008080]'
+                              : 'bg-sky-50 text-sky-700'
+                          }`}
+                        >
+                          {isOwner ? t.ownerBadge : t.sharedBadge}
+                        </span>
                       </div>
 
+                      {/* Clean 3-Button Primary Actions */}
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectPatient(patient.id);
+                            onClose();
+                            onOpenImportSlip();
+                          }}
+                          className="cozy-btn-coral inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                        >
+                          <ScanText className="w-3.5 h-3.5 shrink-0" />
+                          สแกนใบนัด
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onClose();
+                            onOpenAddMedication(patient.id);
+                          }}
+                          className="cozy-btn-mint inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold whitespace-nowrap cursor-pointer"
+                        >
+                          <Pill className="w-3.5 h-3.5 shrink-0" />
+                          สแกนใบยา
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectPatient(patient.id);
+                            onClose();
+                          }}
+                          className="col-span-2 sm:col-span-1 px-3 py-2 text-xs font-semibold text-[#008080] bg-[#E8F8F5] hover:bg-[#D1F2EB] border border-[#A3E4D7] rounded-2xl transition-colors whitespace-nowrap cursor-pointer font-heading"
+                        >
+                          ดูตารางนัด
+                        </button>
+                      </div>
+
+                      {/* Collapsible Advanced Settings (Nickname, Aliases, Hospitals/HN, Caregivers) */}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedDetailsByPatient((prev) => ({
+                            ...prev,
+                            [patient.id]: !isDetailsExpanded,
+                          }))
+                        }
+                        className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[#FDFBF7] hover:bg-[#E8F8F5]/70 border border-[#A3E4D7]/45 text-xs font-semibold text-[#008080] transition-colors cursor-pointer"
+                      >
+                        <span className="font-heading">
+                          ตั้งค่าเพิ่มเติม (ชื่อเล่น · ภาษาอื่น · รพ. · ผู้ดูแล)
+                        </span>
+                        {isDetailsExpanded ? (
+                          <ChevronUp className="w-4 h-4 shrink-0" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 shrink-0" />
+                        )}
+                      </button>
+
+                      {isDetailsExpanded && (
+                        <div className="space-y-3 pt-1">
                       {/* Per-user Nickname Section */}
                       <div className="pt-3 border-t border-slate-100">
                         {isEditingNick ? (
@@ -931,6 +982,8 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
                           }
                         />
                       </div>
+                        </div>
+                      )}
 
                       {/* Share Code + Direct LINE Guest Invite Link + Members */}
                       <div className="pt-3 border-t border-slate-100 space-y-2.5">
@@ -1170,22 +1223,37 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
                 </div>
               ) : (
                 <>
-              <div className="bg-teal-50/60 border border-teal-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+              <div className="bg-[#E8F8F5] border border-[#A3E4D7] rounded-2xl p-5 space-y-4">
                 <div className="space-y-1">
-                  <h3 className="text-sm font-bold text-slate-900">{t.startImportSlip}</h3>
-                  <p className="text-xs text-slate-600 leading-relaxed">{t.scanPromptDesc}</p>
+                  <h3 className="font-heading text-base font-bold text-[#008080]">
+                    สแกนใบนัด / ใบยาด้วย AI
+                  </h3>
+                  <p className="text-xs text-[#636E72] leading-relaxed">{t.scanPromptDesc}</p>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenImportSlip();
-                  }}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <ScanText className="w-4 h-4" />
-                  {t.importSlip}
-                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenImportSlip();
+                    }}
+                    className="cozy-btn-coral inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold whitespace-nowrap cursor-pointer"
+                  >
+                    <ScanText className="w-4 h-4 shrink-0" />
+                    สแกนใบนัด
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAddMedication(patients[0]?.id || '');
+                    }}
+                    className="cozy-btn-mint inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold whitespace-nowrap cursor-pointer"
+                  >
+                    <Pill className="w-4 h-4 shrink-0" />
+                    สแกนใบยา/ซองยา
+                  </button>
+                </div>
               </div>
 
               <div className="relative py-1">

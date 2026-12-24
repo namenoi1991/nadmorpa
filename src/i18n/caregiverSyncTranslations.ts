@@ -91,7 +91,7 @@ export const CAREGIVER_SYNC_TRANSLATIONS: Record<AppLanguage, CaregiverSyncTrans
     editCaregiverTitle: 'แก้ไขข้อมูลผู้ดูแล',
     newCaregiverTitle: 'เพิ่มผู้ดูแลใหม่',
     caregiverNameLabel: 'ชื่อเล่นผู้ดูแล',
-    caregiverNamePlaceholder: 'เช่น ก๊อชัย, แม่, พี่สาว, น้องเนม',
+    caregiverNamePlaceholder: 'เช่น พี่นัด, ลุงหมาย',
     caregiverPhoneLabel: 'เบอร์โทรศัพท์ (ไม่บังคับ)',
     caregiverPhonePlaceholder: 'เช่น 081-234-5678',
     pickFromContactsBtn: 'เลือกจากรายชื่อในมือถือ',
