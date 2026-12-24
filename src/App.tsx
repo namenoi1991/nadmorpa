@@ -65,6 +65,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { LoginScreen } from './components/LoginScreen';
 import { BrandWordmark } from './components/BrandWordmark';
 import { HeroBannerIllustration } from './components/HeroBannerIllustration';
+import { ScanPickerModal } from './components/ScanPickerModal';
 import { GuestBanner } from './components/GuestBanner';
 import { InstallAppBanner } from './components/InstallAppBanner';
 import { PatientBar } from './components/PatientBar';
@@ -195,6 +196,23 @@ function MedicalBookApp() {
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [scanPickerOpen, setScanPickerOpen] = useState(false);
+
+  const handleGoHome = () => {
+    setViewMode('list');
+    setScanPickerOpen(false);
+    setFormModalOpen(false);
+    setMedFormModalOpen(false);
+    setPatientModalOpen(false);
+    setCalendarModalOpen(false);
+    setDetailAppointmentRef(null);
+    setActiveContactCaregiver(null);
+    try {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch {
+      // ignore scroll errors
+    }
+  };
 
   // Guest LINE invite link (?join=XXXXXXXX)
   const [pendingJoinCode, setPendingJoinCode] = useState<string | null>(() => {
@@ -1286,10 +1304,11 @@ function MedicalBookApp() {
       <div className="min-h-screen lg:h-screen bg-[#FDFBF7] text-[#2D3436] flex flex-col lg:flex-row lg:overflow-hidden">
       {/* Desktop Left Cozy Mint Sidebar (lg+) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 bg-[#1ABC9C] text-white shrink-0 shadow-lg z-30">
-        {/* Horizontal In-App Brand Wordmark */}
+        {/* Horizontal In-App Brand Wordmark (clicking goes Home) */}
         <button
           type="button"
-          onClick={() => setViewMode('list')}
+          onClick={handleGoHome}
+          title="กลับหน้าแรก"
           className="px-5 pt-6 pb-5 flex items-center text-left hover:bg-[#16A085]/50 transition-colors cursor-pointer"
         >
           <BrandWordmark
@@ -1300,11 +1319,11 @@ function MedicalBookApp() {
           />
         </button>
 
-        {/* Primary Coral CTA */}
+        {/* Primary Coral CTA — opens choice to scan Appointment OR Medication */}
         <div className="px-4 pb-4">
           <button
             type="button"
-            onClick={() => handleOpenNewModal()}
+            onClick={() => setScanPickerOpen(true)}
             className="w-full cozy-btn-coral inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold cursor-pointer"
           >
             <Plus className="w-4 h-4 shrink-0" />
@@ -1388,7 +1407,8 @@ function MedicalBookApp() {
         <div className="px-4 h-14 flex items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => setViewMode('list')}
+            onClick={handleGoHome}
+            title="กลับหน้าแรก"
             className="flex items-center min-w-0 cursor-pointer"
           >
             <BrandWordmark
@@ -1404,7 +1424,7 @@ function MedicalBookApp() {
             </div>
             <button
               type="button"
-              onClick={() => handleOpenNewModal()}
+              onClick={() => setScanPickerOpen(true)}
               className="cozy-btn-coral inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 shrink-0" />
@@ -1465,9 +1485,9 @@ function MedicalBookApp() {
             </div>
           </section>
         </main>
-      ) : (
-        <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[410px_1fr] lg:overflow-hidden pb-20 lg:pb-0 bg-[#FDFBF7]">
-          {/* Left Command Column: Patient Context + Next Appointment Target */}
+      ) : viewMode === 'list' ? (
+        <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[410px_1fr] lg:overflow-hidden pb-24 lg:pb-0 bg-[#FDFBF7]">
+          {/* Home View: Patient Bar + Next Appointment Hero + Appointment List */}
           <aside className="bg-white lg:border-r border-b lg:border-b-0 border-[#1ABC9C]/15 flex flex-col min-h-0 lg:overflow-hidden">
             <PatientBar
               patients={patients}
@@ -1505,88 +1525,101 @@ function MedicalBookApp() {
 
           {/* Right Main Content Pane */}
           <section className="flex flex-col min-w-0 min-h-0 bg-white lg:overflow-hidden">
-            {viewMode === 'list' ? (
-              <AppointmentListView
+            <AppointmentListView
+              appointments={filteredAppointments}
+              patientMap={patientMap}
+              referenceDate={referenceDate}
+              onReferenceDateChange={setReferenceDate}
+              companionFilter={companionFilter}
+              onCompanionFilterChange={setCompanionFilter}
+              availableCaregivers={availableCaregivers}
+              copiedId={copiedId}
+              onCopyLine={(appt, translated) => void handleCopyLine(appt, translated)}
+              onSelectAppointment={(appt) =>
+                setDetailAppointmentRef({ patientId: appt.patientId, id: appt.id })
+              }
+              onEditAppointment={handleOpenEditModal}
+              onQuickStatusChange={(appt, nextStatus) =>
+                void handleQuickStatusChange(appt, nextStatus)
+              }
+              onOpenCaregiverContact={handleOpenCaregiverContact}
+              onOpenNewModal={() => handleOpenNewModal()}
+              onNotify={showToast}
+            />
+          </section>
+        </main>
+      ) : (
+        <main className="flex-1 min-h-0 flex flex-col lg:overflow-hidden pb-24 lg:pb-0 bg-[#FDFBF7]">
+          {/* Dedicated View (Month / Year / Medications): NO Upcoming Appointment Hero! */}
+          <PatientBar
+            patients={patients}
+            selectedPatientId={selectedPatientId}
+            currentUid={user.uid}
+            onSelectPatient={setSelectedPatientId}
+            onOpenImportSlip={() => handleOpenNewModal()}
+            onOpenAddMedication={(pid) => handleOpenAddMedication(pid)}
+            onOpenMedicationsTab={() => setViewMode('medications')}
+            onOpenManage={openPatientModal}
+            onNotify={showToast}
+          />
+
+          <section className="flex-1 min-h-0 lg:overflow-y-auto px-4 sm:px-7 py-5 bg-[#FDFBF7]">
+            {viewMode === 'month' ? (
+              <MonthCalendarView
+                year={calendarYear}
+                monthIndex={calendarMonth}
+                selectedDate={selectedCalendarDate}
+                referenceDate={referenceDate}
                 appointments={filteredAppointments}
                 patientMap={patientMap}
-                referenceDate={referenceDate}
-                onReferenceDateChange={setReferenceDate}
-                companionFilter={companionFilter}
-                onCompanionFilterChange={setCompanionFilter}
-                availableCaregivers={availableCaregivers}
                 copiedId={copiedId}
-                onCopyLine={(appt, translated) => void handleCopyLine(appt, translated)}
+                onChangeMonth={(y, m) => {
+                  setCalendarYear(y);
+                  setCalendarMonth(m);
+                }}
+                onSelectDate={setSelectedCalendarDate}
                 onSelectAppointment={(appt) =>
                   setDetailAppointmentRef({ patientId: appt.patientId, id: appt.id })
                 }
-                onEditAppointment={handleOpenEditModal}
-                onQuickStatusChange={(appt, nextStatus) =>
-                  void handleQuickStatusChange(appt, nextStatus)
-                }
                 onOpenCaregiverContact={handleOpenCaregiverContact}
-                onOpenNewModal={() => handleOpenNewModal()}
+                onCopyLine={(appt, translated) => void handleCopyLine(appt, translated)}
+                onAddOnDate={(iso) => handleOpenNewModal(iso)}
                 onNotify={showToast}
               />
+            ) : viewMode === 'year' ? (
+              <YearCalendarView
+                year={calendarYear}
+                appointments={filteredAppointments}
+                patientMap={patientMap}
+                onChangeYear={setCalendarYear}
+                onSelectMonth={handleSelectMonthFromYear}
+              />
             ) : (
-              <div className="flex-1 lg:overflow-y-auto px-5 sm:px-7 py-6 bg-[#FDFBF7]">
-                {viewMode === 'month' ? (
-                  <MonthCalendarView
-                    year={calendarYear}
-                    monthIndex={calendarMonth}
-                    selectedDate={selectedCalendarDate}
-                    referenceDate={referenceDate}
-                    appointments={filteredAppointments}
-                    patientMap={patientMap}
-                    copiedId={copiedId}
-                    onChangeMonth={(y, m) => {
-                      setCalendarYear(y);
-                      setCalendarMonth(m);
-                    }}
-                    onSelectDate={setSelectedCalendarDate}
-                    onSelectAppointment={(appt) =>
-                      setDetailAppointmentRef({ patientId: appt.patientId, id: appt.id })
-                    }
-                    onOpenCaregiverContact={handleOpenCaregiverContact}
-                    onCopyLine={(appt, translated) => void handleCopyLine(appt, translated)}
-                    onAddOnDate={(iso) => handleOpenNewModal(iso)}
-                    onNotify={showToast}
-                  />
-                ) : viewMode === 'year' ? (
-                  <YearCalendarView
-                    year={calendarYear}
-                    appointments={filteredAppointments}
-                    patientMap={patientMap}
-                    onChangeYear={setCalendarYear}
-                    onSelectMonth={handleSelectMonthFromYear}
-                  />
-                ) : (
-                  <MedicationScheduleView
-                    medications={filteredMedications}
-                    appointments={filteredByPatient}
-                    medicationLogsByPatient={medicationLogsByPatient}
-                    medicationSyncMap={medicationSyncMap}
-                    orphanSyncs={orphanSyncs}
-                    syncingMedId={syncingMedId}
-                    cleaningOrphans={cleaningOrphans}
-                    patientMap={patientMap}
-                    selectedPatientId={selectedPatientId}
-                    referenceDate={referenceDate}
-                    nextAppointmentByPatient={nextAppointmentByPatient}
-                    onOpenAddMedication={(pid) => handleOpenAddMedication(pid)}
-                    onEditMedication={handleEditMedication}
-                    onDeleteMedication={handleDeleteMedication}
-                    onStopMedication={handleStopMedication}
-                    onResumeMedication={handleResumeMedication}
-                    onSaveSummary={handleSaveMedicationSummary}
-                    onToggleDose={handleToggleMedicationDose}
-                    onSyncMedicationToCalendar={handleSyncMedicationToCalendar}
-                    onUnsyncMedicationFromCalendar={handleUnsyncMedicationFromCalendar}
-                    onCleanOrphanSyncs={handleCleanOrphanSyncs}
-                    onDownloadMedicationIcs={handleDownloadMedicationIcs}
-                    onDownloadAllMedicationsIcs={handleDownloadAllMedicationsIcs}
-                  />
-                )}
-              </div>
+              <MedicationScheduleView
+                medications={filteredMedications}
+                appointments={filteredByPatient}
+                medicationLogsByPatient={medicationLogsByPatient}
+                medicationSyncMap={medicationSyncMap}
+                orphanSyncs={orphanSyncs}
+                syncingMedId={syncingMedId}
+                cleaningOrphans={cleaningOrphans}
+                patientMap={patientMap}
+                selectedPatientId={selectedPatientId}
+                referenceDate={referenceDate}
+                nextAppointmentByPatient={nextAppointmentByPatient}
+                onOpenAddMedication={(pid) => handleOpenAddMedication(pid)}
+                onEditMedication={handleEditMedication}
+                onDeleteMedication={handleDeleteMedication}
+                onStopMedication={handleStopMedication}
+                onResumeMedication={handleResumeMedication}
+                onSaveSummary={handleSaveMedicationSummary}
+                onToggleDose={handleToggleMedicationDose}
+                onSyncMedicationToCalendar={handleSyncMedicationToCalendar}
+                onUnsyncMedicationFromCalendar={handleUnsyncMedicationFromCalendar}
+                onCleanOrphanSyncs={handleCleanOrphanSyncs}
+                onDownloadMedicationIcs={handleDownloadMedicationIcs}
+                onDownloadAllMedicationsIcs={handleDownloadAllMedicationsIcs}
+              />
             )}
           </section>
         </main>
@@ -1623,10 +1656,10 @@ function MedicalBookApp() {
       </footer>
       </div>
 
-      {/* Mobile Bottom Navigation Bar (< lg) */}
+      {/* Mobile Bottom Navigation Bar (< lg) — Larger, inviting touch targets */}
       <nav
         aria-label="เมนูหลักมือถือ"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#1ABC9C]/20 shadow-[0_-4px_20px_-6px_rgba(0,128,128,0.14)] px-2 pt-1.5 pb-safe flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#1ABC9C]/25 shadow-[0_-6px_24px_-6px_rgba(0,128,128,0.16)] px-2 pt-2 pb-safe flex items-center justify-around"
       >
         {navItems.map((item) => {
           const active = viewMode === item.id;
@@ -1635,15 +1668,18 @@ function MedicalBookApp() {
             <button
               key={item.id}
               type="button"
-              onClick={() => setViewMode(item.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-2xl transition-all min-w-[56px] cursor-pointer ${
+              onClick={() => {
+                setViewMode(item.id);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className={`flex-1 flex flex-col items-center justify-center gap-1 min-h-[58px] mx-0.5 py-2 px-1 rounded-2xl transition-all active:scale-95 cursor-pointer ${
                 active
-                  ? 'bg-[#E8F8F5] text-[#16A085] font-bold'
-                  : 'text-[#636E72] hover:text-[#008080]'
+                  ? 'bg-[#E8F8F5] text-[#16A085] font-bold shadow-xs'
+                  : 'text-[#636E72] hover:text-[#008080] hover:bg-[#FDFBF7]'
               }`}
             >
-              <Icon className="w-5 h-5" />
-              <span className="font-heading text-[10px] leading-tight whitespace-nowrap">
+              <Icon className="w-6 h-6" />
+              <span className="font-heading text-[11.5px] leading-none whitespace-nowrap">
                 {item.shortLabel}
               </span>
             </button>
@@ -1652,15 +1688,23 @@ function MedicalBookApp() {
         <button
           type="button"
           onClick={() => openPatientModal('manage')}
-          className="flex flex-col items-center justify-center gap-0.5 px-2.5 py-1.5 rounded-2xl text-[#636E72] hover:text-[#008080] transition-all min-w-[56px] cursor-pointer"
+          className="flex-1 flex flex-col items-center justify-center gap-1 min-h-[58px] mx-0.5 py-2 px-1 rounded-2xl text-[#636E72] hover:text-[#008080] hover:bg-[#FDFBF7] transition-all active:scale-95 cursor-pointer"
         >
-          <Users className="w-5 h-5" />
-          <span className="font-heading text-[10px] leading-tight whitespace-nowrap">
+          <Users className="w-6 h-6" />
+          <span className="font-heading text-[11.5px] leading-none whitespace-nowrap">
             ผู้ป่วย
           </span>
         </button>
       </nav>
       </div>
+
+      {/* Scan Picker Modal (choose Appointment OR Medication when tapping + สแกน) */}
+      <ScanPickerModal
+        isOpen={scanPickerOpen}
+        onClose={() => setScanPickerOpen(false)}
+        onPickAppointment={() => handleOpenNewModal()}
+        onPickMedication={() => handleOpenAddMedication(defaultFormPatientId)}
+      />
 
       {/* Modals (rendered outside overflow-hidden shell) */}
       <AppointmentFormModal

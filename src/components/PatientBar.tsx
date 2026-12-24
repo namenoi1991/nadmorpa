@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   Copy,
   KeyRound,
+  Menu,
   Pill,
   ScanText,
   Settings2,
+  X,
 } from 'lucide-react';
 import {
   formatPatientShortName,
@@ -39,6 +41,8 @@ export const PatientBar: React.FC<PatientBarProps> = ({
   const { lang, t } = useLanguage();
   const mt = getMedT(lang);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   const selectedPatient =
     selectedPatientId === 'all'
@@ -48,6 +52,24 @@ export const PatientBar: React.FC<PatientBarProps> = ({
       : patients.find((p) => p.id === selectedPatientId) ?? null;
 
   const primaryHN = selectedPatient?.hospitalRecords.find((r) => r.hn.trim())?.hn.trim() || '';
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handleOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    window.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      window.removeEventListener('keydown', handleEsc);
+    };
+  }, [menuOpen]);
 
   const handleCopyShareCode = async (patient: PatientView) => {
     try {
@@ -63,161 +85,187 @@ export const PatientBar: React.FC<PatientBarProps> = ({
   return (
     <section
       aria-label={t.selectPatientLabel}
-      className="px-5 py-4 border-b border-[#E5E7EB] bg-[#F4F6F8] shrink-0"
+      className="px-4 sm:px-5 py-3.5 border-b border-[#1ABC9C]/15 bg-[#FDFBF7] shrink-0 relative"
     >
-      {/* Top Row: Label + Active Profile Chip */}
-      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-        <span className="font-mono text-[11px] font-semibold tracking-wider text-[#6B7280]">
-          {t.patientLabel}
-        </span>
-
-        {selectedPatient ? (
-          <button
-            type="button"
-            onClick={() => onOpenManage('manage', selectedPatient.id)}
-            title={t.yourNicknameLabel}
-            className="inline-flex items-center gap-1.5 bg-[#111827] hover:bg-slate-800 text-white px-2.5 py-1 rounded text-xs font-semibold transition-colors max-w-full cursor-pointer"
-          >
-            <span className="truncate">{formatPatientShortName(selectedPatient)}</span>
-            {selectedPatient.nickname && (
-              <span className="opacity-75 text-[11px] font-normal truncate">
-                ({selectedPatient.fullName})
-              </span>
-            )}
-          </button>
-        ) : (
-          <span className="inline-flex items-center bg-[#111827] text-white px-2.5 py-1 rounded text-xs font-semibold">
-            {t.allPatients} ({patients.length})
-          </span>
-        )}
-      </div>
-
-      {/* Multi-Patient Switcher (shown when 2+ profiles exist) */}
-      {patients.length > 1 && (
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 mb-2">
-          <button
-            type="button"
-            onClick={() => onSelectPatient('all')}
-            className={`px-2.5 py-1 text-xs font-semibold rounded border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              selectedPatientId === 'all'
-                ? 'bg-[#111827] text-white border-[#111827]'
-                : 'bg-white text-[#4B5563] border-[#E5E7EB] hover:border-[#111827] hover:text-[#111827]'
-            }`}
-          >
-            {t.allPatients} ({patients.length})
-          </button>
-
-          {patients.map((patient) => {
-            const active = selectedPatientId === patient.id;
-            return (
+      {/* Top Row: Active Patient Chip + Hamburger 3-Line Menu */}
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5 overflow-x-auto min-w-0 py-0.5">
+          {patients.length > 1 ? (
+            <>
               <button
-                key={patient.id}
                 type="button"
-                onClick={() => onSelectPatient(patient.id)}
-                className={`px-2.5 py-1 text-xs font-semibold rounded border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? 'bg-[#0F766E] text-white border-[#0F766E]'
-                    : 'bg-white text-[#111827] border-[#E5E7EB] hover:border-[#111827]'
+                onClick={() => onSelectPatient('all')}
+                className={`px-3 py-1.5 text-xs font-semibold rounded-2xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer font-heading ${
+                  selectedPatientId === 'all'
+                    ? 'bg-[#008080] text-white border-[#008080] shadow-xs'
+                    : 'bg-white text-[#636E72] border-[#A3E4D7]/70 hover:border-[#1ABC9C] hover:text-[#008080]'
                 }`}
               >
-                {formatPatientShortName(patient)}
+                {t.allPatients} ({patients.length})
               </button>
-            );
-          })}
-        </div>
-      )}
 
-      {/* Compact Monospace Metadata Row */}
-      {selectedPatient && (
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#4B5563] font-mono tabular-nums mt-1">
-          {primaryHN && (
-            <>
-              <span>
-                {/^hn/i.test(primaryHN) ? primaryHN : `${t.hnLabel}: ${primaryHN}`}
-              </span>
-              <span aria-hidden="true" className="text-[#9CA3AF]">
-                ·
-              </span>
+              {patients.map((patient) => {
+                const active = selectedPatientId === patient.id;
+                return (
+                  <button
+                    key={patient.id}
+                    type="button"
+                    onClick={() => onSelectPatient(patient.id)}
+                    className={`px-3 py-1.5 text-xs font-semibold rounded-2xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer font-heading ${
+                      active
+                        ? 'bg-[#1ABC9C] text-white border-[#1ABC9C] shadow-xs'
+                        : 'bg-white text-[#2D3436] border-[#A3E4D7]/70 hover:border-[#1ABC9C] hover:text-[#008080]'
+                    }`}
+                  >
+                    {formatPatientShortName(patient)}
+                  </button>
+                );
+              })}
             </>
-          )}
-          {selectedPatient.altNames && selectedPatient.altNames.length > 0 && (
-            <>
-              <span className="font-sans truncate max-w-[200px]">
-                {selectedPatient.altNames[0]}
-                {selectedPatient.altNames.length > 1
-                  ? ` +${selectedPatient.altNames.length - 1}`
-                  : ''}
+          ) : (
+            selectedPatient && (
+              <span className="inline-flex items-center gap-1.5 bg-[#1ABC9C] text-white px-3 py-1.5 rounded-2xl text-xs font-semibold font-heading whitespace-nowrap">
+                {formatPatientShortName(selectedPatient)}
               </span>
-              <span aria-hidden="true" className="text-[#9CA3AF]">
-                ·
-              </span>
-            </>
+            )
           )}
-          <span
-            className={`font-sans font-semibold ${
-              selectedPatient.ownerUid === currentUid ? 'text-[#0F766E]' : 'text-sky-700'
+        </div>
+
+        {/* Clean 3-Line Menu Toggle */}
+        <div ref={menuRef} className="relative shrink-0">
+          <button
+            type="button"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            aria-label="เมนูตัวเลือกผู้ป่วย"
+            aria-expanded={menuOpen}
+            className={`w-9 h-9 rounded-2xl border inline-flex items-center justify-center transition-colors cursor-pointer ${
+              menuOpen
+                ? 'bg-[#1ABC9C] text-white border-[#1ABC9C]'
+                : 'bg-white text-[#008080] border-[#A3E4D7] hover:bg-[#E8F8F5]'
             }`}
           >
-            {selectedPatient.ownerUid === currentUid ? t.ownerBadge : t.sharedBadge}
+            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+
+          {menuOpen && (
+            <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl border border-[#A3E4D7]/80 shadow-xl z-40 p-2 space-y-1">
+              {/* Selected patient brief info */}
+              {selectedPatient && (
+                <div className="px-3 py-2 rounded-xl bg-[#FDFBF7] border border-[#1ABC9C]/10 mb-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-heading text-xs font-bold text-[#2D3436] truncate">
+                      {formatPatientShortName(selectedPatient)}
+                    </span>
+                    <span
+                      className={`text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap ${
+                        selectedPatient.ownerUid === currentUid
+                          ? 'bg-[#E8F8F5] text-[#008080]'
+                          : 'bg-sky-50 text-sky-700'
+                      }`}
+                    >
+                      {selectedPatient.ownerUid === currentUid ? t.ownerBadge : t.sharedBadge}
+                    </span>
+                  </div>
+                  {(primaryHN || (selectedPatient.altNames && selectedPatient.altNames.length > 0)) && (
+                    <p className="text-[11px] text-[#636E72] font-mono tabular-nums mt-1 truncate">
+                      {primaryHN ? `${/^hn/i.test(primaryHN) ? primaryHN : `${t.hnLabel}: ${primaryHN}`}` : ''}
+                      {primaryHN && selectedPatient.altNames && selectedPatient.altNames.length > 0 ? ' · ' : ''}
+                      {selectedPatient.altNames?.[0] || ''}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenImportSlip();
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[#2D3436] hover:bg-[#E8F8F5] rounded-xl transition-colors cursor-pointer"
+              >
+                <ScanText className="w-4 h-4 text-[#FF6B6B] shrink-0" />
+                <span>{t.importSlip}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenAddMedication(selectedPatientId !== 'all' ? selectedPatientId : undefined);
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[#2D3436] hover:bg-[#E8F8F5] rounded-xl transition-colors cursor-pointer"
+              >
+                <Pill className="w-4 h-4 text-[#16A085] shrink-0" />
+                <span>{mt.addOrScanBtn}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenManage('join');
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium text-[#2D3436] hover:bg-[#E8F8F5] rounded-xl transition-colors cursor-pointer"
+              >
+                <KeyRound className="w-4 h-4 text-[#16A085] shrink-0" />
+                <span>{t.tabJoinCode}</span>
+              </button>
+
+              {selectedPatient && (
+                <button
+                  type="button"
+                  onClick={() => void handleCopyShareCode(selectedPatient)}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-medium text-[#2D3436] hover:bg-[#E8F8F5] rounded-xl transition-colors cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2.5 truncate">
+                    {copiedId === selectedPatient.id ? (
+                      <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                    ) : (
+                      <Copy className="w-4 h-4 text-[#008080] shrink-0" />
+                    )}
+                    <span className="truncate">{t.shareCodeLabel}</span>
+                  </span>
+                  <code className="font-mono font-bold text-[#008080] bg-[#E8F8F5] px-2 py-0.5 rounded-lg text-[11px]">
+                    {selectedPatient.shareCode}
+                  </code>
+                </button>
+              )}
+
+              <div className="my-1 border-t border-[#1ABC9C]/15" />
+
+              <button
+                type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onOpenManage('manage', selectedPatient?.id);
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-semibold text-[#008080] hover:bg-[#E8F8F5] rounded-xl transition-colors cursor-pointer"
+              >
+                <Settings2 className="w-4 h-4 shrink-0" />
+                <span>{t.managePatients} / ส่งลิงก์ LINE</span>
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Subtle single-line HN & role meta when a patient is active */}
+      {selectedPatient && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-[#636E72] mt-1.5 px-0.5">
+          <span className="font-heading font-semibold text-[#2D3436]">
+            {selectedPatient.nickname ? `${selectedPatient.nickname} (${selectedPatient.fullName})` : selectedPatient.fullName}
           </span>
+          {primaryHN && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="font-mono tabular-nums">
+                {/^hn/i.test(primaryHN) ? primaryHN : `${t.hnLabel}: ${primaryHN}`}
+              </span>
+            </>
+          )}
         </div>
       )}
-
-      {/* Compact Action Row */}
-      <div className="flex flex-wrap items-center gap-1.5 mt-3">
-        <button
-          type="button"
-          onClick={onOpenImportSlip}
-          className="inline-flex items-center gap-1 bg-white hover:border-[#111827] border border-[#E5E7EB] text-[11px] font-semibold px-2 py-1 rounded text-[#111827] transition-colors whitespace-nowrap cursor-pointer"
-        >
-          <ScanText className="w-3 h-3 text-[#0F766E] shrink-0" />
-          {t.importSlip}
-        </button>
-
-        <button
-          type="button"
-          onClick={() =>
-            onOpenAddMedication(selectedPatientId !== 'all' ? selectedPatientId : undefined)
-          }
-          className="inline-flex items-center gap-1 bg-white hover:border-[#111827] border border-[#E5E7EB] text-[11px] font-semibold px-2 py-1 rounded text-[#111827] transition-colors whitespace-nowrap cursor-pointer"
-        >
-          <Pill className="w-3 h-3 text-[#0F766E] shrink-0" />
-          {mt.addOrScanBtn}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onOpenManage('join')}
-          className="inline-flex items-center gap-1 bg-white hover:border-[#111827] border border-[#E5E7EB] text-[11px] font-medium px-2 py-1 rounded text-[#4B5563] hover:text-[#111827] transition-colors whitespace-nowrap cursor-pointer"
-        >
-          <KeyRound className="w-3 h-3 text-[#0F766E] shrink-0" />
-          {t.tabJoinCode}
-        </button>
-
-        {selectedPatient ? (
-          <button
-            type="button"
-            onClick={() => void handleCopyShareCode(selectedPatient)}
-            className="inline-flex items-center gap-1 bg-white hover:border-[#111827] border border-[#E5E7EB] font-mono text-[11px] font-semibold px-2 py-1 rounded text-[#4B5563] hover:text-[#111827] transition-colors whitespace-nowrap tabular-nums cursor-pointer"
-          >
-            {copiedId === selectedPatient.id ? (
-              <Check className="w-3 h-3 text-emerald-600 shrink-0" />
-            ) : (
-              <Copy className="w-3 h-3 shrink-0" />
-            )}
-            {t.shareCodeLabel}: {selectedPatient.shareCode}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={() => onOpenManage('manage')}
-            className="inline-flex items-center gap-1 bg-white hover:border-[#111827] border border-[#E5E7EB] text-[11px] font-medium px-2 py-1 rounded text-[#4B5563] hover:text-[#111827] transition-colors whitespace-nowrap cursor-pointer"
-          >
-            <Settings2 className="w-3 h-3 shrink-0" />
-            {t.managePatients}
-          </button>
-        )}
-      </div>
     </section>
   );
 };
