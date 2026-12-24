@@ -26,7 +26,11 @@ import {
   formatTimeDisplay,
   getCountdownInfo,
 } from '../utils/dateUtils';
-import { formatNumericQuantity } from '../utils/medicationUtils';
+import {
+  formatNumericQuantity,
+  formatSlotDosesBreakdown,
+  hasUnequalSlotDoses,
+} from '../utils/medicationUtils';
 import { fetchAppointmentSlipImage } from '../services/firestoreService';
 import { HospitalActionRow, HospitalAlertBanner } from './HospitalConvenienceBlock';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -376,8 +380,17 @@ export const AppointmentDetailModal: React.FC<AppointmentDetailModalProps> = ({
                       <div className="min-w-0">
                         <p className="font-semibold text-slate-900 truncate">{med.name}</p>
                         <p className="text-slate-600 mt-0.5">
-                          {formatNumericQuantity(med.doseAmount)} {med.doseUnit} ·{' '}
-                          {med.timesOfDay.map((s) => getTimeSlotLabel(s, lang)).join(' / ')}
+                          {hasUnequalSlotDoses(med.timesOfDay, med.slotDoses)
+                            ? `${formatSlotDosesBreakdown(
+                                med.timesOfDay,
+                                med.slotDoses,
+                                med.doseAmount,
+                                (s) => getTimeSlotLabel(s, lang),
+                                ' / ',
+                              )} ${med.doseUnit}`
+                            : `${formatNumericQuantity(med.doseAmount)} ${med.doseUnit} · ${med.timesOfDay
+                                .map((s) => getTimeSlotLabel(s, lang))
+                                .join(' / ')}`}
                         </p>
                       </div>
                       {onEditMedication && (

@@ -51,6 +51,9 @@ import {
   buildDoseLogKey,
   calculateMedicationSupply,
   formatNumericQuantity,
+  formatSlotDosesBreakdown,
+  getDoseForSlot,
+  hasUnequalSlotDoses,
   isMedicationScheduledOnDate,
 } from '../utils/medicationUtils';
 import { MedicationCard } from './MedicationCard';
@@ -554,7 +557,7 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
                                         {med.name}
                                       </span>
                                       <span className="font-mono text-xs font-semibold text-teal-800 tabular-nums shrink-0">
-                                        {formatNumericQuantity(med.doseAmount)} {med.doseUnit}
+                                        {formatNumericQuantity(getDoseForSlot(med, slot))} {med.doseUnit}
                                       </span>
                                     </div>
                                     <p className="text-xs text-slate-500 mt-0.5">
@@ -867,7 +870,15 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
                             <div className="flex items-baseline justify-between gap-2">
                               <span className="text-sm font-bold text-slate-900">{med.name}</span>
                               <span className="font-mono text-xs text-teal-800 tabular-nums">
-                                {formatNumericQuantity(med.doseAmount)} {med.doseUnit}
+                                {hasUnequalSlotDoses(med.timesOfDay, med.slotDoses)
+                                  ? `${formatSlotDosesBreakdown(
+                                      med.timesOfDay,
+                                      med.slotDoses,
+                                      med.doseAmount,
+                                      (s) => getTimeSlotLabel(s, lang),
+                                      ' / ',
+                                    )} ${med.doseUnit}`
+                                  : `${formatNumericQuantity(med.doseAmount)} ${med.doseUnit}`}
                               </span>
                             </div>
                             <div className="flex flex-wrap gap-1.5">

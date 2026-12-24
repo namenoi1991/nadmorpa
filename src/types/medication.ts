@@ -44,6 +44,7 @@ export interface Medication {
   type: MedicationType;
   usageMode: MedicationUsageMode;
   doseAmount: number;
+  slotDoses?: Partial<Record<MedicationTimeSlot, number>>;
   doseUnit: string;
   timesOfDay: MedicationTimeSlot[];
   mealTiming: MealTiming;
@@ -70,6 +71,7 @@ export interface MedicationFormValues {
   type: MedicationType;
   usageMode: MedicationUsageMode;
   doseAmount: number;
+  slotDoses?: Partial<Record<MedicationTimeSlot, number>>;
   doseUnit: string;
   timesOfDay: MedicationTimeSlot[];
   mealTiming: MealTiming;
@@ -98,6 +100,7 @@ export interface ScannedMedicationItem {
   type: MedicationType;
   usageMode: MedicationUsageMode;
   doseAmount: number;
+  slotDoses?: Partial<Record<MedicationTimeSlot, number>>;
   doseUnit: string;
   timesOfDay: MedicationTimeSlot[];
   mealTiming: MealTiming;

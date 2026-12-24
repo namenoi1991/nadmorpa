@@ -21,6 +21,7 @@ import {
   addDaysISO,
   calculateMedicationSupply,
   formatNumericQuantity,
+  getDoseForSlot,
 } from './medicationUtils';
 
 export interface ReminderPreset {
@@ -375,11 +376,11 @@ export function buildMedicationCalendarPayloads(
   const patientShort = patient ? formatPatientShortName(patient) : 'ผู้ป่วย';
   const patientFull = patient ? formatPatientDisplay(patient) : patientShort;
   const mealLabel = getMealTimingLabel(med.mealTiming, lang);
-  const doseText = `${formatNumericQuantity(med.doseAmount)} ${med.doseUnit}`;
 
   const slots: MedicationCalendarSlotPayload[] = med.timesOfDay.map((slot) => {
     const slotTime = MEDICATION_SLOT_DEFAULT_TIMES[slot] || '08:00';
     const slotLabel = getTimeSlotLabel(slot, lang);
+    const doseText = `${formatNumericQuantity(getDoseForSlot(med, slot))} ${med.doseUnit}`;
     const { startLocal, endLocal } = parseDateAndTimeWithDuration(startDate, slotTime, 15);
 
     const summary = `💊 [${patientShort}] ${med.name} (${slotLabel})`;

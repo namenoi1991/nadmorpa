@@ -36,6 +36,8 @@ import {
   buildGoogleMedicationSearchUrl,
   calculateMedicationSupply,
   formatNumericQuantity,
+  formatSlotDosesBreakdown,
+  hasUnequalSlotDoses,
   requestMedicationSummary,
 } from '../utils/medicationUtils';
 import { MedicationSummaryCard } from './MedicationSummaryCard';
@@ -206,13 +208,34 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
           </div>
 
           <p className="text-sm text-slate-700 tabular-nums">
-            <span className="font-semibold text-slate-900">
-              {formatNumericQuantity(medication.doseAmount)} {medication.doseUnit}
-            </span>
-            <span aria-hidden="true" className="mx-2 text-slate-300">
-              ·
-            </span>
-            <span>{slotsText}</span>
+            {hasUnequalSlotDoses(medication.timesOfDay, medication.slotDoses) ? (
+              <>
+                <span className="font-semibold text-slate-900">
+                  {formatSlotDosesBreakdown(
+                    medication.timesOfDay,
+                    medication.slotDoses,
+                    medication.doseAmount,
+                    (slot) => getTimeSlotLabel(slot, lang),
+                    ' · ',
+                  )}{' '}
+                  {medication.doseUnit}
+                </span>
+                <span className="ml-1.5 text-xs text-slate-500">
+                  ({mt.perDayRateLabel} {formatNumericQuantity(supply.amountPerScheduledDay)}{' '}
+                  {medication.doseUnit})
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="font-semibold text-slate-900">
+                  {formatNumericQuantity(medication.doseAmount)} {medication.doseUnit}
+                </span>
+                <span aria-hidden="true" className="mx-2 text-slate-300">
+                  ·
+                </span>
+                <span>{slotsText}</span>
+              </>
+            )}
             <span aria-hidden="true" className="mx-2 text-slate-300">
               ·
             </span>

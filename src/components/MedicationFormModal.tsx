@@ -39,8 +39,12 @@ import {
   calculateMedicationSupply,
   defaultUnitForMedType,
   formatNumericQuantity,
+  getAmountPerScheduledDay,
+  getAverageSlotDose,
+  hasUnequalSlotDoses,
   requestMedicationSummary,
   sanitizeMedicationInput,
+  stripSlotDosesLine,
 } from '../utils/medicationUtils';
 import { MedicationSummaryCard } from './MedicationSummaryCard';
 
@@ -93,6 +97,13 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
   const [type, setType] = useState<MedicationType>('tablet');
   const [usageMode, setUsageMode] = useState<MedicationUsageMode>('continuous');
   const [doseAmountStr, setDoseAmountStr] = useState('1');
+  const [usePerSlotDose, setUsePerSlotDose] = useState(false);
+  const [slotDoseStrs, setSlotDoseStrs] = useState<Record<MedicationTimeSlot, string>>({
+    morning: '1',
+    noon: '1',
+    evening: '1',
+    bedtime: '1',
+  });
   const [doseUnit, setDoseUnit] = useState('เม็ด');
   const [timesOfDay, setTimesOfDay] = useState<MedicationTimeSlot[]>(['morning', 'evening']);
   const [mealTiming, setMealTiming] = useState<MealTiming>('after_meal');
@@ -157,18 +168,35 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
         : item.usageMode === 'as_needed'
           ? 'as_needed'
           : 'continuous';
+    const nextSlots: MedicationTimeSlot[] =
+      item.timesOfDay.length > 0 ? item.timesOfDay : ['morning'];
+    const unequal = hasUnequalSlotDoses(nextSlots, item.slotDoses);
+    const baseDose = String(item.doseAmount || 1);
+    const nextSlotStrs: Record<MedicationTimeSlot, string> = {
+      morning: String(item.slotDoses?.morning ?? baseDose),
+      noon: String(item.slotDoses?.noon ?? baseDose),
+      evening: String(item.slotDoses?.evening ?? baseDose),
+      bedtime: String(item.slotDoses?.bedtime ?? baseDose),
+    };
+    const cleanInstructions = stripSlotDosesLine(item.instructions || '');
     setName(item.name);
     setType(item.type);
     setUsageMode(resolvedMode);
-    setDoseAmountStr(String(item.doseAmount || 1));
+    setUsePerSlotDose(unequal);
+    setSlotDoseStrs(nextSlotStrs);
+    setDoseAmountStr(
+      unequal
+        ? String(getAverageSlotDose(nextSlots, item.slotDoses, item.doseAmount || 1))
+        : baseDose,
+    );
     setDoseUnit(item.doseUnit || defaultUnitForMedType(item.type, lang));
-    setTimesOfDay(item.timesOfDay.length > 0 ? item.timesOfDay : ['morning']);
+    setTimesOfDay(nextSlots);
     setMealTiming(item.mealTiming || (item.type === 'topical' ? 'anytime' : 'after_meal'));
     setFrequencyDaysStr(String(item.frequencyDays || 1));
     setTotalQuantityStr(item.totalQuantity > 0 ? String(item.totalQuantity) : '');
     setStartDate(item.startDate || defaultStartDate || todayISO);
     setExpiryDate(item.expiryDate || '');
-    setInstructions(item.instructions || '');
+    setInstructions(cleanInstructions);
     setSummaryWhat('');
     setSummaryPurpose('');
     setSummaryEffects('');
@@ -177,7 +205,7 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
     setSummarySources([]);
     setSummaryError(null);
     if (autoSummarize && item.name.trim()) {
-      void triggerSummary(item.name, item.type, item.instructions);
+      void triggerSummary(item.name, item.type, cleanInstructions);
     }
   };
 
@@ -206,6 +234,10 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
     setSavedDetectedIndices([]);
 
     if (initialMedication) {
+      const initSlots: MedicationTimeSlot[] =
+        initialMedication.timesOfDay.length > 0 ? initialMedication.timesOfDay : ['morning'];
+      const unequal = hasUnequalSlotDoses(initSlots, initialMedication.slotDoses);
+      const baseDose = String(initialMedication.doseAmount);
       setStep('form');
       setPatientId(initialMedication.patientId);
       setName(initialMedication.name);
@@ -214,11 +246,16 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
         initialMedication.usageMode ||
           (initialMedication.type === 'topical' ? 'as_needed' : 'continuous'),
       );
-      setDoseAmountStr(String(initialMedication.doseAmount));
+      setUsePerSlotDose(unequal);
+      setSlotDoseStrs({
+        morning: String(initialMedication.slotDoses?.morning ?? baseDose),
+        noon: String(initialMedication.slotDoses?.noon ?? baseDose),
+        evening: String(initialMedication.slotDoses?.evening ?? baseDose),
+        bedtime: String(initialMedication.slotDoses?.bedtime ?? baseDose),
+      });
+      setDoseAmountStr(baseDose);
       setDoseUnit(initialMedication.doseUnit);
-      setTimesOfDay(
-        initialMedication.timesOfDay.length > 0 ? initialMedication.timesOfDay : ['morning'],
-      );
+      setTimesOfDay(initSlots);
       setMealTiming(initialMedication.mealTiming);
       setFrequencyDaysStr(String(initialMedication.frequencyDays || 1));
       setTotalQuantityStr(
@@ -226,7 +263,7 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
       );
       setStartDate(initialMedication.startDate || todayISO);
       setExpiryDate(initialMedication.expiryDate || '');
-      setInstructions(initialMedication.instructions || '');
+      setInstructions(stripSlotDosesLine(initialMedication.instructions || ''));
       setSummaryWhat(initialMedication.summaryWhat || '');
       setSummaryPurpose(initialMedication.summaryPurpose || '');
       setSummaryEffects(initialMedication.summaryEffects || '');
@@ -239,6 +276,8 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
       setName('');
       setType('tablet');
       setUsageMode('continuous');
+      setUsePerSlotDose(false);
+      setSlotDoseStrs({ morning: '1', noon: '1', evening: '1', bedtime: '1' });
       setDoseAmountStr('1');
       setDoseUnit(defaultUnitForMedType('tablet', lang));
       setTimesOfDay(['morning', 'evening']);
@@ -257,13 +296,40 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
     }
   }, [isOpen, initialMedication, defaultPatientId, defaultStartDate, patients, todayISO, lang]);
 
+  const activeSlotDosesMap = useMemo<Partial<Record<MedicationTimeSlot, number>> | undefined>(() => {
+    if (!usePerSlotDose || timesOfDay.length < 2) return undefined;
+    const map: Partial<Record<MedicationTimeSlot, number>> = {};
+    for (const slot of timesOfDay) {
+      const v = Number(slotDoseStrs[slot]);
+      if (Number.isFinite(v) && v > 0) {
+        map[slot] = v;
+      }
+    }
+    return map;
+  }, [usePerSlotDose, timesOfDay, slotDoseStrs]);
+
+  const effectivePerScheduledDayTotal = useMemo(() => {
+    const activeSlots = timesOfDay.length > 0 ? timesOfDay : (['morning'] as MedicationTimeSlot[]);
+    return getAmountPerScheduledDay(
+      activeSlots,
+      Number(doseAmountStr) || 0,
+      activeSlotDosesMap,
+    );
+  }, [timesOfDay, doseAmountStr, activeSlotDosesMap]);
+
   const liveSupply = useMemo(() => {
     const nextAppt = patientId ? nextAppointmentByPatient[patientId] ?? null : null;
+    const activeSlots = timesOfDay.length > 0 ? timesOfDay : (['morning'] as MedicationTimeSlot[]);
+    const computedDose =
+      activeSlotDosesMap && activeSlots.length >= 2
+        ? getAverageSlotDose(activeSlots, activeSlotDosesMap, Number(doseAmountStr) || 1)
+        : Number(doseAmountStr) || 0;
     return calculateMedicationSupply(
       {
         usageMode,
-        doseAmount: Number(doseAmountStr) || 0,
-        timesOfDay: timesOfDay.length > 0 ? timesOfDay : ['morning'],
+        doseAmount: computedDose,
+        slotDoses: activeSlotDosesMap,
+        timesOfDay: activeSlots,
         frequencyDays: Math.max(1, Math.round(Number(frequencyDaysStr) || 1)),
         totalQuantity: Number(totalQuantityStr) || 0,
         startDate,
@@ -277,6 +343,7 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
     nextAppointmentByPatient,
     usageMode,
     doseAmountStr,
+    activeSlotDosesMap,
     timesOfDay,
     frequencyDaysStr,
     totalQuantityStr,
@@ -343,8 +410,34 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
       if (prev.includes(slot)) {
         return prev.length > 1 ? prev.filter((s) => s !== slot) : prev;
       }
+      // Seed newly added slot with current base dose if empty
+      setSlotDoseStrs((cur) => {
+        if (cur[slot] && Number(cur[slot]) > 0) return cur;
+        return { ...cur, [slot]: doseAmountStr && Number(doseAmountStr) > 0 ? doseAmountStr : '1' };
+      });
       return MEDICATION_TIME_SLOTS.filter((s) => s === slot || prev.includes(s));
     });
+  };
+
+  const handleTogglePerSlotDose = (nextEnabled: boolean) => {
+    if (nextEnabled) {
+      const seed = doseAmountStr && Number(doseAmountStr) > 0 ? doseAmountStr : '1';
+      setSlotDoseStrs((cur) => {
+        const updated = { ...cur };
+        for (const slot of timesOfDay) {
+          if (!updated[slot] || Number(updated[slot]) <= 0) {
+            updated[slot] = seed;
+          }
+        }
+        return updated;
+      });
+      setUsePerSlotDose(true);
+    } else {
+      const firstSlot = timesOfDay[0];
+      const fallback = firstSlot && Number(slotDoseStrs[firstSlot]) > 0 ? slotDoseStrs[firstSlot] : doseAmountStr || '1';
+      setDoseAmountStr(fallback);
+      setUsePerSlotDose(false);
+    }
   };
 
   const handleTypeChange = (nextType: MedicationType) => {
@@ -399,12 +492,38 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
     e.preventDefault();
     setFormError(null);
 
+    let resolvedDoseAmount = Number(doseAmountStr);
+    let resolvedSlotDoses: Partial<Record<MedicationTimeSlot, number>> | undefined;
+
+    if (usePerSlotDose && timesOfDay.length >= 2) {
+      const parsedMap: Partial<Record<MedicationTimeSlot, number>> = {};
+      for (const slot of timesOfDay) {
+        const val = Number(slotDoseStrs[slot]);
+        if (!Number.isFinite(val) || val <= 0 || val > 10000) {
+          setFormError(
+            lang === 'th'
+              ? `กรุณาระบุจำนวนยามื้อ "${getTimeSlotLabel(slot, lang)}" ให้มากกว่า 0`
+              : `Please enter a valid dose (> 0) for ${getTimeSlotLabel(slot, lang)}`,
+          );
+          return;
+        }
+        parsedMap[slot] = val;
+      }
+      if (hasUnequalSlotDoses(timesOfDay, parsedMap)) {
+        resolvedSlotDoses = parsedMap;
+        resolvedDoseAmount = getAverageSlotDose(timesOfDay, parsedMap, 1);
+      } else {
+        resolvedDoseAmount = parsedMap[timesOfDay[0]] ?? 1;
+      }
+    }
+
     const payload: MedicationFormValues = {
       patientId,
       name,
       type,
       usageMode,
-      doseAmount: Number(doseAmountStr),
+      doseAmount: resolvedDoseAmount,
+      ...(resolvedSlotDoses ? { slotDoses: resolvedSlotDoses } : {}),
       doseUnit,
       timesOfDay,
       mealTiming,
@@ -413,7 +532,7 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
       startDate,
       expiryDate,
       linkedAppointmentId: initialMedication?.linkedAppointmentId ?? linkedAppointmentId,
-      instructions,
+      instructions: stripSlotDosesLine(instructions),
       summaryWhat,
       summaryPurpose,
       summaryEffects,
@@ -712,18 +831,29 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
 
                 <div className="sm:col-span-3">
                   <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                    {mt.doseAmountLabel} *
+                    {usePerSlotDose && timesOfDay.length >= 2
+                      ? lang === 'th'
+                        ? 'รวมต่อวัน'
+                        : 'Total / day'
+                      : `${mt.doseAmountLabel} *`}
                   </label>
-                  <input
-                    type="number"
-                    step="any"
-                    min="0.1"
-                    max="10000"
-                    required
-                    value={doseAmountStr}
-                    onChange={(e) => setDoseAmountStr(e.target.value)}
-                    className="w-full px-3 py-2 text-sm font-mono tabular-nums text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
-                  />
+                  {usePerSlotDose && timesOfDay.length >= 2 ? (
+                    <div className="w-full px-3 py-2 text-sm font-mono font-semibold tabular-nums text-[#008080] bg-[#E8F8F5] border border-[#A3E4D7] rounded-lg">
+                      {formatNumericQuantity(effectivePerScheduledDayTotal)}
+                    </div>
+                  ) : (
+                    <input
+                      type="number"
+                      step="any"
+                      min="0.01"
+                      max="10000"
+                      required
+                      inputMode="decimal"
+                      value={doseAmountStr}
+                      onChange={(e) => setDoseAmountStr(e.target.value)}
+                      className="w-full px-3 py-2 text-sm font-mono tabular-nums text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
+                    />
+                  )}
                 </div>
 
                 <div className="sm:col-span-4">
@@ -801,9 +931,9 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
                 </div>
               </div>
 
-              {/* Times of Day Checkboxes */}
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              {/* Times of Day Checkboxes + Optional Unequal Per-Slot Dose Editor */}
+              <div className="space-y-2.5">
+                <label className="block text-xs font-semibold text-slate-700">
                   {mt.timesOfDayLabel} *
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -826,6 +956,95 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
                     );
                   })}
                 </div>
+
+                {timesOfDay.length >= 2 && (
+                  <div className="space-y-2.5">
+                    <label className="inline-flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={usePerSlotDose}
+                        onChange={(e) => handleTogglePerSlotDose(e.target.checked)}
+                        className="w-4 h-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600 cursor-pointer"
+                      />
+                      <span>
+                        {lang === 'th'
+                          ? 'แต่ละมื้อกินไม่เท่ากัน (เช่น เช้า 1 / เย็น 0.5)'
+                          : 'Different dose per time slot (e.g. morning 1 / evening 0.5)'}
+                      </span>
+                    </label>
+
+                    {usePerSlotDose && (
+                      <div className="bg-[#FDFBF7] border border-[#A3E4D7] rounded-xl p-3.5 space-y-2.5">
+                        {timesOfDay.map((slot) => (
+                          <div
+                            key={slot}
+                            className="flex flex-wrap items-center justify-between gap-2"
+                          >
+                            <span className="text-xs font-bold text-[#008080] min-w-[68px]">
+                              {getTimeSlotLabel(slot, lang)}
+                            </span>
+
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {['0.5', '1', '1.5', '2'].map((preset) => {
+                                const isActivePreset =
+                                  Math.abs(Number(slotDoseStrs[slot]) - Number(preset)) < 1e-6;
+                                return (
+                                  <button
+                                    key={preset}
+                                    type="button"
+                                    onClick={() =>
+                                      setSlotDoseStrs((cur) => ({ ...cur, [slot]: preset }))
+                                    }
+                                    className={`px-2 py-1 text-[11px] font-mono font-semibold rounded-md border transition-colors cursor-pointer ${
+                                      isActivePreset
+                                        ? 'bg-teal-700 text-white border-teal-700'
+                                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                    }`}
+                                  >
+                                    {preset}
+                                  </button>
+                                );
+                              })}
+
+                              <div className="relative w-24">
+                                <input
+                                  type="number"
+                                  step="any"
+                                  min="0.01"
+                                  max="10000"
+                                  required
+                                  inputMode="decimal"
+                                  aria-label={`${getTimeSlotLabel(slot, lang)} ${mt.doseAmountLabel}`}
+                                  value={slotDoseStrs[slot] ?? ''}
+                                  onChange={(e) =>
+                                    setSlotDoseStrs((cur) => ({
+                                      ...cur,
+                                      [slot]: e.target.value,
+                                    }))
+                                  }
+                                  placeholder="0.5"
+                                  className="w-full px-2.5 py-1.5 pr-10 text-xs font-mono tabular-nums text-slate-900 bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-600"
+                                />
+                                <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] text-slate-500 pointer-events-none truncate max-w-[34px]">
+                                  {doseUnit}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+
+                        <div className="pt-2 border-t border-[#D1F2EB] flex items-center justify-between text-xs">
+                          <span className="text-slate-600">
+                            {lang === 'th' ? 'รวมปริมาณยาต่อวันที่กิน' : 'Total per scheduled day'}
+                          </span>
+                          <span className="font-mono font-bold text-[#008080] tabular-nums">
+                            {formatNumericQuantity(effectivePerScheduledDayTotal)} {doseUnit}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
 
               {/* Meal Timing & Frequency */}

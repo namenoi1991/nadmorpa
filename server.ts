@@ -632,7 +632,8 @@ async function startServer() {
         '1. name: Medication brand/generic name and strength cleanly (e.g., "Amlodipine 5 mg", "Amoxicillin Syrup 125mg/5ml", "Hydrocortisone 1% Cream", "Paracetamol 500 mg"). Keep the drug name recognizable.',
         '2. type: Strictly one of "tablet" (tablets/capsules/pills), "liquid" (syrup/suspension/oral solution in mL), "drops" (eye/ear/nose drops), "topical" (cream, ointment, gel, lotion, balm, topical spray/solution, ยาทา, ครีม, ขี้ผึ้ง, เจลทาผิว), "injection" (insulin/syringe/ampoule), or "other" (inhaler/powder/patch/suppository).',
         '3. usageMode: Strictly one of "continuous" (regular scheduled course with counted supply where run-out date should be tracked) or "as_needed" (topical medications, PRN / ตามอาการ / เมื่อมีอาการ / ทาจนกว่าจะหาย / until symptoms resolve). IMPORTANT: Whenever type is "topical", ALWAYS set usageMode to "as_needed". Also set "as_needed" if the label says PRN, as needed, ตามอาการ, เมื่อมีอาการ, or until healed.',
-        '4. doseAmount: Numeric quantity per single dose/application (e.g., 1, 0.5, 2, 5, 10). Default to 1 if unclear or for topical creams.',
+        '4. doseAmount: Numeric quantity per single dose/application (e.g., 1, 0.5, 2, 5, 10). Default to 1 if unclear or for topical creams. IMPORTANT: If different time slots have DIFFERENT doses (e.g., morning 1 tablet and evening half tablet / เช้า 1 เม็ด เย็น ครึ่งเม็ด), set slotDoses accurately (e.g., {"morning": 1, "evening": 0.5}) and set doseAmount to the average per slot (e.g., 0.75). Thai fraction hints: "ครึ่งเม็ด" = 0.5, "1 เม็ดครึ่ง" = 1.5, "หนึ่งในสี่เม็ด" / "1/4 เม็ด" = 0.25.',
+        '4b. slotDoses: Optional object mapping active timesOfDay keys ("morning", "noon", "evening", "bedtime") to exact numeric doses ONLY when the label specifies DIFFERENT amounts across time slots (e.g., เช้า 1 เม็ด เย็น ครึ่งเม็ด -> {"morning": 1, "evening": 0.5}). Omit or leave empty if every slot uses the same doseAmount.',
         `5. doseUnit: Short unit matching doseAmount & totalQuantity in ${noteLangName} or standard medical unit (e.g., for Thai: "เม็ด", "แคปซูล", "มล.", "หยด", "ครั้ง" for topical, "ยูนิต", "ซอง", "พ่น"; for English: "tablet", "capsule", "mL", "drops", "time" for topical, "unit"). IMPORTANT: For continuous meds, doseUnit MUST match the same unit as totalQuantity so totalQuantity / dailyDose works mathematically (for example, if 1 teaspoon = 5 mL and bottle is 60 mL, use doseAmount: 5, doseUnit: "มล." or "mL", totalQuantity: 60).`,
         '6. timesOfDay: Array of one or more values strictly from ["morning", "noon", "evening", "bedtime"] matching the dosage schedule:',
         '   - Once daily (วันละ 1 ครั้ง / OD) -> ["morning"] (or ["bedtime"] if bedtime/ก่อนนอน, ["evening"] if evening/เย็น).',
@@ -665,7 +666,17 @@ async function startServer() {
                   type: Type.STRING,
                   description: 'One of continuous, as_needed',
                 },
-                doseAmount: { type: Type.NUMBER, description: 'Amount per single dose/application' },
+                doseAmount: { type: Type.NUMBER, description: 'Amount per single dose/application (or average if slotDoses differ)' },
+                slotDoses: {
+                  type: Type.OBJECT,
+                  description: 'Optional per-slot doses ONLY when doses differ between time slots (e.g. morning 1, evening 0.5)',
+                  properties: {
+                    morning: { type: Type.NUMBER },
+                    noon: { type: Type.NUMBER },
+                    evening: { type: Type.NUMBER },
+                    bedtime: { type: Type.NUMBER },
+                  },
+                },
                 doseUnit: {
                   type: Type.STRING,
                   description: 'Unit matching doseAmount and totalQuantity',
@@ -834,6 +845,33 @@ async function startServer() {
                 .filter((s) => validSlots.has(s))
             : [];
           const timesOfDay = rawSlots.length > 0 ? Array.from(new Set(rawSlots)) : ['morning'];
+
+          // Extract optional unequal per-slot doses (e.g. morning: 1, evening: 0.5)
+          let slotDoses: Record<string, number> | undefined;
+          let effectiveDoseAmount = doseAmount;
+          const rawSlotDoses =
+            item?.slotDoses && typeof item.slotDoses === 'object'
+              ? (item.slotDoses as Record<string, unknown>)
+              : null;
+          if (rawSlotDoses && timesOfDay.length >= 2) {
+            const cleaned: Record<string, number> = {};
+            const vals: number[] = [];
+            for (const slot of timesOfDay) {
+              const v = Number(rawSlotDoses[slot]);
+              const resolved =
+                Number.isFinite(v) && v > 0 ? Math.min(10000, Math.round(v * 10000) / 10000) : doseAmount;
+              cleaned[slot] = resolved;
+              vals.push(resolved);
+            }
+            const firstVal = vals[0];
+            const isUnequal = vals.some((v) => Math.abs(v - firstVal) > 1e-6);
+            if (isUnequal) {
+              slotDoses = cleaned;
+              const sum = vals.reduce((acc, v) => acc + v, 0);
+              effectiveDoseAmount = Math.min(10000, Math.round((sum / vals.length) * 10000) / 10000);
+            }
+          }
+
           const rawMeal =
             typeof item?.mealTiming === 'string'
               ? item.mealTiming.trim().toLowerCase()
@@ -850,7 +888,8 @@ async function startServer() {
             name: typeof item?.name === 'string' ? item.name.trim().slice(0, 150) : '',
             type: medType,
             usageMode,
-            doseAmount,
+            doseAmount: effectiveDoseAmount,
+            ...(slotDoses ? { slotDoses } : {}),
             doseUnit:
               typeof item?.doseUnit === 'string' && item.doseUnit.trim()
                 ? item.doseUnit.trim().slice(0, 30)

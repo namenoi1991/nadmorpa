@@ -25,7 +25,13 @@ import {
   MedicationType,
   MedicationUsageMode,
 } from '../types/medication';
-import { MED_LIMITS, sanitizeMedicationInput } from '../utils/medicationUtils';
+import {
+  encodeSlotDosesIntoInstructions,
+  MED_LIMITS,
+  parseSlotDosesFromInstructions,
+  sanitizeMedicationInput,
+  stripSlotDosesLine,
+} from '../utils/medicationUtils';
 
 function createMedicationId(): string {
   const bytes = new Uint8Array(6);
@@ -62,6 +68,14 @@ export function subscribePatientMedications(
             )
           : ['morning'];
 
+        const resolvedSlots: MedicationTimeSlot[] =
+          rawSlots.length > 0 ? rawSlots : (['morning'] as MedicationTimeSlot[]);
+        const rawInstructions = String(data.instructions || '');
+        const parsedSlotDoses = parseSlotDosesFromInstructions(rawInstructions, resolvedSlots);
+        const cleanInstructions = parsedSlotDoses
+          ? stripSlotDosesLine(rawInstructions)
+          : rawInstructions;
+
         return {
           id: d.id,
           patientId,
@@ -69,15 +83,16 @@ export function subscribePatientMedications(
           type: resolvedType,
           usageMode,
           doseAmount: Number(data.doseAmount) > 0 ? Number(data.doseAmount) : 1,
+          ...(parsedSlotDoses ? { slotDoses: parsedSlotDoses } : {}),
           doseUnit: String(data.doseUnit || 'เม็ด'),
-          timesOfDay: rawSlots.length > 0 ? rawSlots : (['morning'] as MedicationTimeSlot[]),
+          timesOfDay: resolvedSlots,
           mealTiming: MEAL_TIMINGS.includes(mealVal) ? mealVal : 'after_meal',
           frequencyDays: Math.max(1, Math.round(Number(data.frequencyDays) || 1)),
           totalQuantity: Number(data.totalQuantity) >= 0 ? Number(data.totalQuantity) : 0,
           startDate: String(data.startDate || ''),
           expiryDate: String(data.expiryDate || ''),
           linkedAppointmentId: String(data.linkedAppointmentId || ''),
-          instructions: String(data.instructions || ''),
+          instructions: cleanInstructions,
           summaryWhat: String(data.summaryWhat || ''),
           summaryPurpose: String(data.summaryPurpose || ''),
           summaryEffects: String(data.summaryEffects || ''),
@@ -147,7 +162,17 @@ export async function createMedication(
     throw new Error(error || 'Invalid medication fields');
   }
 
-  const { patientId, ...fields } = sanitized;
+  const { patientId, slotDoses, ...restFields } = sanitized;
+  const encodedInstructions = encodeSlotDosesIntoInstructions(
+    restFields.instructions,
+    restFields.timesOfDay,
+    restFields.doseUnit,
+    slotDoses,
+  );
+  const fields = {
+    ...restFields,
+    instructions: encodedInstructions,
+  };
   const medId = createMedicationId();
   const path = `patients/${patientId}/medications/${medId}`;
 
@@ -173,7 +198,17 @@ export async function updateMedication(
     throw new Error(error || 'Invalid medication fields');
   }
 
-  const { patientId, ...fields } = sanitized;
+  const { patientId, slotDoses, ...restFields } = sanitized;
+  const encodedInstructions = encodeSlotDosesIntoInstructions(
+    restFields.instructions,
+    restFields.timesOfDay,
+    restFields.doseUnit,
+    slotDoses,
+  );
+  const fields = {
+    ...restFields,
+    instructions: encodedInstructions,
+  };
   const path = `patients/${patientId}/medications/${medicationId}`;
 
   try {

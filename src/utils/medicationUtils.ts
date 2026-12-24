@@ -78,16 +78,213 @@ export interface MedicationSupplyInfo {
   expiryStatus: 'none' | 'expired' | 'expiring_before_finish' | 'ok';
 }
 
+const SLOT_LABELS_TH: Record<MedicationTimeSlot, string> = {
+  morning: 'เช้า',
+  noon: 'กลางวัน',
+  evening: 'เย็น',
+  bedtime: 'ก่อนนอน',
+};
+
+const SLOT_TOKEN_TO_KEY: Record<string, MedicationTimeSlot> = {
+  เช้า: 'morning',
+  morning: 'morning',
+  กลางวัน: 'noon',
+  เที่ยง: 'noon',
+  noon: 'noon',
+  เย็น: 'evening',
+  evening: 'evening',
+  ก่อนนอน: 'bedtime',
+  bedtime: 'bedtime',
+};
+
+const SLOT_DOSES_LINE_PREFIX_RE = /^(?:ขนาดแยกมื้อ|แยกมื้อ)\s*:\s*(.+)$/i;
+
+export function roundDoseValue(val: number): number {
+  return Math.round(val * 10000) / 10000;
+}
+
+export function normalizeSlotDoses(
+  timesOfDay: MedicationTimeSlot[],
+  slotDoses?: Partial<Record<MedicationTimeSlot, number>>,
+): Partial<Record<MedicationTimeSlot, number>> | undefined {
+  if (!slotDoses) return undefined;
+  const out: Partial<Record<MedicationTimeSlot, number>> = {};
+  let count = 0;
+  for (const slot of timesOfDay) {
+    const raw = Number(slotDoses[slot]);
+    if (Number.isFinite(raw) && raw > 0) {
+      out[slot] = Math.min(MED_LIMITS.DOSE_MAX, roundDoseValue(raw));
+      count += 1;
+    }
+  }
+  return count > 0 ? out : undefined;
+}
+
+export function hasUnequalSlotDoses(
+  timesOfDay: MedicationTimeSlot[],
+  slotDoses?: Partial<Record<MedicationTimeSlot, number>>,
+): boolean {
+  if (timesOfDay.length < 2 || !slotDoses) return false;
+  const vals: number[] = [];
+  for (const slot of timesOfDay) {
+    const v = Number(slotDoses[slot]);
+    if (!Number.isFinite(v) || v <= 0) return false;
+    vals.push(v);
+  }
+  const first = vals[0];
+  return vals.some((v) => Math.abs(v - first) > 1e-6);
+}
+
+export function getDoseForSlot(
+  med: Pick<Medication, 'doseAmount' | 'slotDoses'>,
+  slot: MedicationTimeSlot,
+): number {
+  const perSlot = Number(med.slotDoses?.[slot]);
+  if (Number.isFinite(perSlot) && perSlot > 0) {
+    return perSlot;
+  }
+  return Number.isFinite(med.doseAmount) && med.doseAmount > 0 ? med.doseAmount : 1;
+}
+
+export function getAmountPerScheduledDay(
+  timesOfDay: MedicationTimeSlot[],
+  doseAmount: number,
+  slotDoses?: Partial<Record<MedicationTimeSlot, number>>,
+): number {
+  const uniqueSlots = Array.from(new Set(timesOfDay));
+  const safeDose = Number.isFinite(doseAmount) && doseAmount > 0 ? doseAmount : 1;
+  if (uniqueSlots.length === 0) return safeDose;
+  if (!slotDoses) {
+    return roundDoseValue(safeDose * uniqueSlots.length);
+  }
+  let sum = 0;
+  for (const slot of uniqueSlots) {
+    const v = Number(slotDoses[slot]);
+    sum += Number.isFinite(v) && v > 0 ? v : safeDose;
+  }
+  return roundDoseValue(sum);
+}
+
+export function getAverageSlotDose(
+  timesOfDay: MedicationTimeSlot[],
+  slotDoses?: Partial<Record<MedicationTimeSlot, number>>,
+  fallbackDose = 1,
+): number {
+  const uniqueSlots = Array.from(new Set(timesOfDay));
+  if (uniqueSlots.length === 0) return fallbackDose;
+  const total = getAmountPerScheduledDay(uniqueSlots, fallbackDose, slotDoses);
+  return Math.min(MED_LIMITS.DOSE_MAX, roundDoseValue(total / uniqueSlots.length));
+}
+
+export function stripSlotDosesLine(instructions: string): string {
+  if (!instructions) return '';
+  return instructions
+    .split(/\r?\n/)
+    .filter((line) => !SLOT_DOSES_LINE_PREFIX_RE.test(line.trim()))
+    .join('\n')
+    .trim();
+}
+
+export function formatSlotDosesLine(
+  timesOfDay: MedicationTimeSlot[],
+  slotDoses: Partial<Record<MedicationTimeSlot, number>>,
+  doseUnit: string,
+): string {
+  const ordered = MEDICATION_TIME_SLOTS.filter((s) => timesOfDay.includes(s));
+  const parts = ordered
+    .map((slot) => {
+      const v = Number(slotDoses[slot]);
+      if (!Number.isFinite(v) || v <= 0) return null;
+      return `${SLOT_LABELS_TH[slot]} ${formatNumericQuantity(v)}`;
+    })
+    .filter((p): p is string => Boolean(p));
+  if (parts.length === 0) return '';
+  const unit = doseUnit.trim();
+  return `ขนาดแยกมื้อ: ${parts.join(' / ')}${unit ? ` ${unit}` : ''}`;
+}
+
+export function formatSlotDosesBreakdown(
+  timesOfDay: MedicationTimeSlot[],
+  slotDoses: Partial<Record<MedicationTimeSlot, number>> | undefined,
+  fallbackDose: number,
+  getLabel: (slot: MedicationTimeSlot) => string,
+  separator = ' · ',
+): string {
+  const ordered = MEDICATION_TIME_SLOTS.filter((s) => timesOfDay.includes(s));
+  return ordered
+    .map((slot) => {
+      const v = Number(slotDoses?.[slot]);
+      const dose = Number.isFinite(v) && v > 0 ? v : fallbackDose;
+      return `${getLabel(slot)} ${formatNumericQuantity(dose)}`;
+    })
+    .join(separator);
+}
+
+export function encodeSlotDosesIntoInstructions(
+  instructions: string,
+  timesOfDay: MedicationTimeSlot[],
+  doseUnit: string,
+  slotDoses?: Partial<Record<MedicationTimeSlot, number>>,
+): string {
+  const cleanNotes = stripSlotDosesLine(instructions);
+  if (!hasUnequalSlotDoses(timesOfDay, slotDoses) || !slotDoses) {
+    return cleanNotes.slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
+  }
+  const marker = formatSlotDosesLine(timesOfDay, slotDoses, doseUnit);
+  if (!marker) {
+    return cleanNotes.slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
+  }
+  if (!cleanNotes) {
+    return marker.slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
+  }
+  const maxNotesLen = Math.max(0, MED_LIMITS.INSTRUCTIONS_MAX - marker.length - 1);
+  if (maxNotesLen <= 0) {
+    return marker.slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
+  }
+  return `${marker}\n${cleanNotes.slice(0, maxNotesLen)}`;
+}
+
+export function parseSlotDosesFromInstructions(
+  instructions: string,
+  timesOfDay: MedicationTimeSlot[],
+): Partial<Record<MedicationTimeSlot, number>> | undefined {
+  if (!instructions) return undefined;
+  const lines = instructions.split(/\r?\n/);
+  for (const rawLine of lines) {
+    const match = SLOT_DOSES_LINE_PREFIX_RE.exec(rawLine.trim());
+    if (!match) continue;
+    const body = match[1];
+    const parsed: Partial<Record<MedicationTimeSlot, number>> = {};
+    const pairRe = /(เช้า|กลางวัน|เที่ยง|เย็น|ก่อนนอน|morning|noon|evening|bedtime)\s*[:=]?\s*(\d+(?:\.\d+)?)/gi;
+    let m: RegExpExecArray | null;
+    while ((m = pairRe.exec(body)) !== null) {
+      const slot = SLOT_TOKEN_TO_KEY[m[1].toLowerCase()];
+      const qty = Number(m[2]);
+      if (slot && timesOfDay.includes(slot) && Number.isFinite(qty) && qty > 0) {
+        parsed[slot] = Math.min(MED_LIMITS.DOSE_MAX, roundDoseValue(qty));
+      }
+    }
+    if (hasUnequalSlotDoses(timesOfDay, parsed)) {
+      return parsed;
+    }
+  }
+  return undefined;
+}
+
 /**
  * Calculates run-out date, remaining days, expiry status, and comparison against
  * the patient's next upcoming appointment for all medication forms (tablets, liquids, drops, topical, injections, etc.).
+ * Supports unequal per-slot doses (e.g., morning 1 + evening 0.5 = 1.5/day).
  * When usageMode is 'as_needed', skips run-out calculation and next-appointment shortage comparison while preserving expiry checks.
  */
 export function calculateMedicationSupply(
   med: Pick<
     Medication,
     'doseAmount' | 'timesOfDay' | 'frequencyDays' | 'totalQuantity' | 'startDate' | 'expiryDate'
-  > & { usageMode?: MedicationUsageMode },
+  > & {
+    usageMode?: MedicationUsageMode;
+    slotDoses?: Partial<Record<MedicationTimeSlot, number>>;
+  },
   referenceDateISO: string,
   nextAppointmentDateISO: string | null,
 ): MedicationSupplyInfo {
@@ -97,7 +294,11 @@ export function calculateMedicationSupply(
   const safeFreq = Math.max(1, Math.min(30, Math.round(med.frequencyDays || 1)));
   const safeQty = Number.isFinite(med.totalQuantity) && med.totalQuantity > 0 ? med.totalQuantity : 0;
 
-  const amountPerScheduledDay = safeDose * dosesPerScheduledDay;
+  const amountPerScheduledDay = getAmountPerScheduledDay(
+    med.timesOfDay,
+    safeDose,
+    med.slotDoses,
+  );
   const dailyUsageRate = amountPerScheduledDay / safeFreq;
 
   const hasValidStart = MED_LIMITS.DATE_PATTERN.test(med.startDate);
@@ -109,8 +310,8 @@ export function calculateMedicationSupply(
   let isRanOut = false;
 
   if (hasSupplyData) {
-    // Number of full dosing cycles supported by totalQuantity
-    const dosingDaysCovered = Math.floor(safeQty / amountPerScheduledDay);
+    // Number of full dosing cycles supported by totalQuantity (epsilon guards floating point e.g. 30/0.3)
+    const dosingDaysCovered = Math.floor(safeQty / amountPerScheduledDay + 1e-9);
     if (dosingDaysCovered <= 0) {
       // Partial 1st day supply
       totalSupplyDays = 1;
@@ -291,12 +492,6 @@ export function sanitizeMedicationInput(input: MedicationFormValues): {
     : type === 'topical'
       ? 'as_needed'
       : 'continuous';
-  const rawDose = Number(input.doseAmount);
-  const doseAmount =
-    Number.isFinite(rawDose) && rawDose > 0
-      ? Math.min(MED_LIMITS.DOSE_MAX, Math.round(rawDose * 100) / 100)
-      : 0;
-  const doseUnit = input.doseUnit.trim().slice(0, MED_LIMITS.UNIT_MAX);
   const timesOfDay = Array.from(
     new Set(
       (input.timesOfDay ?? []).filter((slot): slot is MedicationTimeSlot =>
@@ -304,6 +499,15 @@ export function sanitizeMedicationInput(input: MedicationFormValues): {
       ),
     ),
   );
+  const normalizedSlotDoses = normalizeSlotDoses(timesOfDay, input.slotDoses);
+  const unequalSlots = hasUnequalSlotDoses(timesOfDay, normalizedSlotDoses);
+  const rawDose = Number(input.doseAmount);
+  const doseAmount = unequalSlots
+    ? getAverageSlotDose(timesOfDay, normalizedSlotDoses, Number.isFinite(rawDose) && rawDose > 0 ? rawDose : 1)
+    : Number.isFinite(rawDose) && rawDose > 0
+      ? Math.min(MED_LIMITS.DOSE_MAX, roundDoseValue(rawDose))
+      : 0;
+  const doseUnit = input.doseUnit.trim().slice(0, MED_LIMITS.UNIT_MAX);
   const mealTiming: MealTiming = MEAL_TIMINGS.includes(input.mealTiming)
     ? input.mealTiming
     : 'after_meal';
@@ -320,7 +524,7 @@ export function sanitizeMedicationInput(input: MedicationFormValues): {
   const expiryTrimmed = input.expiryDate.trim();
   const expiryDate = MED_LIMITS.DATE_PATTERN.test(expiryTrimmed) ? expiryTrimmed : '';
   const linkedAppointmentId = input.linkedAppointmentId.trim().slice(0, MED_LIMITS.LINKED_APPT_MAX);
-  const instructions = input.instructions.trim().slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
+  const instructions = stripSlotDosesLine(input.instructions).slice(0, MED_LIMITS.INSTRUCTIONS_MAX);
   const summaryWhat = input.summaryWhat.trim().slice(0, MED_LIMITS.SUMMARY_SHORT_MAX);
   const summaryPurpose = input.summaryPurpose.trim().slice(0, MED_LIMITS.SUMMARY_SHORT_MAX);
   const summaryEffects = input.summaryEffects.trim().slice(0, MED_LIMITS.SUMMARY_LONG_MAX);
@@ -333,6 +537,7 @@ export function sanitizeMedicationInput(input: MedicationFormValues): {
     type,
     usageMode,
     doseAmount,
+    ...(unequalSlots && normalizedSlotDoses ? { slotDoses: normalizedSlotDoses } : {}),
     doseUnit,
     timesOfDay,
     mealTiming,
