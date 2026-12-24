@@ -103,8 +103,19 @@ const AppointmentListRow: React.FC<AppointmentListRowProps> = ({
   const patientHN = (appt.patientHN || '').trim();
   const hasPrep = Boolean(shownClinicLocation.trim() || shownInstructions.trim());
 
+  const leftAccent =
+    appt.status === 'pending'
+      ? countdown.tone === 'today' || countdown.tone === 'past'
+        ? 'border-l-4 border-l-[#FF6B6B]'
+        : 'border-l-4 border-l-[#1ABC9C]'
+      : appt.status === 'postponed'
+        ? 'border-l-4 border-l-amber-400'
+        : 'border-l-4 border-l-slate-300';
+
   return (
-    <article className="min-w-0 border border-[#E5E7EB] hover:border-[#111827] rounded-lg px-4 sm:px-5 py-4 bg-white grid grid-cols-1 @2xl:grid-cols-[136px_minmax(0,1fr)_196px] gap-3.5 @2xl:gap-5 items-start @2xl:items-center transition-colors">
+    <article
+      className={`min-w-0 cozy-card ${leftAccent} px-4 sm:px-5 py-4 bg-white grid grid-cols-1 @2xl:grid-cols-[136px_minmax(0,1fr)_196px] gap-3.5 @2xl:gap-5 items-start @2xl:items-center transition-all hover:shadow-md`}
+    >
       {/* Column 1: Date, Time & Countdown Delta */}
       <button
         type="button"
@@ -181,7 +192,7 @@ const AppointmentListRow: React.FC<AppointmentListRowProps> = ({
 
         {/* Compact Prep / Location Note */}
         {hasPrep && (
-          <div className="mt-2 text-xs bg-[#F4F6F8] px-2.5 py-1.5 rounded text-[#4B5563] leading-relaxed space-y-0.5">
+          <div className="mt-2 text-xs bg-[#FDFBF7] border border-[#1ABC9C]/15 px-3 py-2 rounded-xl text-[#636E72] leading-relaxed space-y-0.5">
             {shownClinicLocation.trim() && (
               <div>
                 <strong className="text-[#111827]">{t.clinicLocationLabel}:</strong>{' '}
@@ -237,35 +248,35 @@ const AppointmentListRow: React.FC<AppointmentListRowProps> = ({
         </div>
       </div>
 
-      {/* Column 3: Status Selector & Compact Action Buttons */}
-      <div className="min-w-0 flex flex-col sm:flex-row @2xl:flex-col gap-2 items-stretch pt-2.5 @2xl:pt-0 border-t border-[#F3F4F6] @2xl:border-t-0">
+      {/* Column 3: Tactile Status Selector & Inviting Action Buttons */}
+      <div className="min-w-0 flex flex-col gap-2 items-stretch pt-3 @2xl:pt-0 border-t border-[#E8F8F5] @2xl:border-t-0">
         <select
           aria-label={`${t.statusLabel} ${appt.department}`}
           value={appt.status}
           onClick={(e) => e.stopPropagation()}
           onChange={(e) => onQuickStatusChange(appt, e.target.value as AppointmentStatus)}
-          className="w-full sm:flex-1 @2xl:flex-none px-2.5 py-1.5 text-xs font-medium text-[#111827] bg-[#F4F6F8] border border-[#E5E7EB] hover:border-[#111827] rounded focus:outline-none focus:ring-2 focus:ring-[#0F766E] cursor-pointer"
+          className="w-full px-3 py-2 text-xs font-semibold text-[#008080] bg-[#FDFBF7] border border-[#A3E4D7] hover:border-[#1ABC9C] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1ABC9C] cursor-pointer"
         >
           <option value="pending">{getStatusLabel('pending')}</option>
           <option value="completed">{getStatusLabel('completed')}</option>
           <option value="postponed">{getStatusLabel('postponed')}</option>
         </select>
 
-        <div className="grid grid-cols-2 gap-1.5 shrink-0">
+        <div className="grid grid-cols-2 gap-2 shrink-0">
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
               onCopyLine(appt, activeTranslated);
             }}
-            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#111827] bg-white hover:border-[#111827] border border-[#E5E7EB] rounded transition-colors whitespace-nowrap cursor-pointer"
+            className="font-heading inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-white bg-[#06C755] hover:bg-emerald-600 rounded-xl shadow-xs transition-all active:scale-[0.98] whitespace-nowrap cursor-pointer"
           >
             {copiedId === appt.id ? (
-              <Check className="w-3.5 h-3.5 text-[#0F766E] shrink-0" />
+              <Check className="w-3.5 h-3.5 shrink-0" />
             ) : (
-              <Copy className="w-3.5 h-3.5 text-[#4B5563] shrink-0" />
+              <Copy className="w-3.5 h-3.5 shrink-0" />
             )}
-            <span className="truncate">{copiedId === appt.id ? t.copiedSummaryToast : 'LINE'}</span>
+            <span className="truncate">{copiedId === appt.id ? 'คัดลอกแล้ว' : 'ส่ง LINE'}</span>
           </button>
 
           <button
@@ -274,9 +285,9 @@ const AppointmentListRow: React.FC<AppointmentListRowProps> = ({
               e.stopPropagation();
               onEditAppointment(appt);
             }}
-            className="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#111827] bg-white hover:border-[#111827] border border-[#E5E7EB] rounded transition-colors whitespace-nowrap cursor-pointer"
+            className="font-heading inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#008080] bg-[#E8F8F5] hover:bg-[#1ABC9C] hover:text-white border border-[#A3E4D7] rounded-xl transition-all active:scale-[0.98] whitespace-nowrap cursor-pointer"
           >
-            <Edit3 className="w-3.5 h-3.5 text-[#4B5563] shrink-0" />
+            <Edit3 className="w-3.5 h-3.5 shrink-0" />
             <span>{t.editBtn}</span>
           </button>
         </div>
@@ -359,27 +370,21 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
       : STATUS_KEYS.filter((key) => key === statusFilter);
 
   return (
-    <div className="flex-1 flex flex-col bg-white min-h-0 lg:overflow-hidden">
-      {/* Top Filter Bar */}
-      <div className="px-5 sm:px-7 py-3.5 border-b border-[#E5E7EB] bg-white flex flex-wrap items-center justify-between gap-3 shrink-0">
-        {/* Status Segmented Tabs */}
+    <div className="flex-1 flex flex-col bg-[#FDFBF7] min-h-0 lg:overflow-hidden">
+      {/* Clean Filter Bar (no squished search input or clipped tabs on mobile!) */}
+      <div className="px-4 sm:px-7 py-3.5 border-b border-[#1ABC9C]/15 bg-white space-y-2.5 shrink-0">
+        {/* Row 1: Full-width Equal Status Segmented Pills */}
         <div
-          className="inline-flex items-center gap-0.5 p-[3px] bg-[#F4F6F8] rounded-md overflow-x-auto max-w-full"
+          className="grid grid-cols-4 gap-1 p-1 bg-[#E8F8F5]/80 rounded-2xl w-full"
           role="tablist"
           aria-label={t.statusLabel}
         >
           {(
             [
-              { id: 'all', label: `${t.statusAll} (${statusCounts.all})` },
-              { id: 'pending', label: `${getStatusLabel('pending')} (${statusCounts.pending})` },
-              {
-                id: 'postponed',
-                label: `${getStatusLabel('postponed')} (${statusCounts.postponed})`,
-              },
-              {
-                id: 'completed',
-                label: `${getStatusLabel('completed')} (${statusCounts.completed})`,
-              },
+              { id: 'all', label: `ทั้งหมด`, count: statusCounts.all },
+              { id: 'pending', label: getStatusLabel('pending'), count: statusCounts.pending },
+              { id: 'postponed', label: getStatusLabel('postponed'), count: statusCounts.postponed },
+              { id: 'completed', label: getStatusLabel('completed'), count: statusCounts.completed },
             ] as const
           ).map((tab) => {
             const active = statusFilter === tab.id;
@@ -390,75 +395,75 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setStatusFilter(tab.id)}
-                className={`px-3 py-1.5 text-xs font-mono font-semibold rounded transition-colors whitespace-nowrap shrink-0 tabular-nums cursor-pointer ${
+                className={`px-1.5 py-1.5 text-[11px] sm:text-xs font-heading font-semibold rounded-xl transition-all whitespace-nowrap tabular-nums cursor-pointer ${
                   active
-                    ? 'bg-white text-[#111827] shadow-xs'
-                    : 'text-[#4B5563] hover:text-[#111827]'
+                    ? 'bg-white text-[#008080] shadow-xs'
+                    : 'text-[#636E72] hover:text-[#008080]'
                 }`}
               >
-                {tab.label}
+                {tab.label} ({tab.count})
               </button>
             );
           })}
         </div>
 
-        {/* Right Controls: Caregiver Filter + Reference Date + Search */}
-        <div className="flex flex-wrap items-center gap-2 w-full xl:w-auto">
-          <select
-            aria-label={t.companionLabel}
-            value={companionFilter}
-            onChange={(e) => onCompanionFilterChange(e.target.value as CompanionFilter)}
-            className="px-2.5 py-1.5 text-xs font-medium text-[#111827] bg-[#F4F6F8] border border-[#E5E7EB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F766E] cursor-pointer"
-          >
-            <option value="all">
-              {t.companionLabel}: {t.statusAll}
-            </option>
-            {availableCaregivers.map((cg) => (
-              <option key={cg.id} value={cg.id}>
-                {cg.name}
-              </option>
-            ))}
-            <option value="unassigned">{t.noCompanionYet}</option>
-          </select>
-
-          <div className="inline-flex items-center gap-1">
-            <input
-              id="reference-date-input"
-              aria-label={t.dateLabel}
-              type="date"
-              value={referenceDate}
-              onChange={(e) => {
-                if (e.target.value) onReferenceDateChange(e.target.value);
-              }}
-              className="px-2.5 py-1.5 text-xs font-mono tabular-nums text-[#111827] bg-[#F4F6F8] border border-[#E5E7EB] rounded-md focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
-            />
-            {!isToday && (
-              <button
-                type="button"
-                onClick={() => onReferenceDateChange(todayISO)}
-                title={t.todayBtn}
-                className="p-1.5 text-[#0F766E] hover:bg-[#F0FDFA] border border-[#E5E7EB] rounded-md transition-colors cursor-pointer"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
-          <div className="relative flex-1 sm:w-64 xl:w-72">
-            <Search className="w-3.5 h-3.5 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        {/* Row 2: Search (full width on mobile) + Caregiver & Date */}
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full">
+          <div className="relative flex-1 w-full">
+            <Search className="w-4 h-4 text-[#16A085] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t.searchPlaceholder}
-              className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#F4F6F8] border border-[#E5E7EB] rounded-md text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white"
+              placeholder="ค้นหาโรงพยาบาล แผนก ชื่อหมอ..."
+              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-[#FDFBF7] border border-[#A3E4D7] rounded-2xl text-[#2D3436] placeholder:text-[#636E72]/70 focus:outline-none focus:ring-2 focus:ring-[#1ABC9C] focus:bg-white"
             />
+          </div>
+
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 shrink-0">
+            <select
+              aria-label={t.companionLabel}
+              value={companionFilter}
+              onChange={(e) => onCompanionFilterChange(e.target.value as CompanionFilter)}
+              className="w-full sm:w-auto px-3 py-2 text-xs font-medium text-[#2D3436] bg-[#FDFBF7] border border-[#A3E4D7] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#1ABC9C] cursor-pointer"
+            >
+              <option value="all">ผู้ดูแล: ทั้งหมด</option>
+              {availableCaregivers.map((cg) => (
+                <option key={cg.id} value={cg.id}>
+                  {cg.name}
+                </option>
+              ))}
+              <option value="unassigned">{t.noCompanionYet}</option>
+            </select>
+
+            <div className="flex items-center gap-1">
+              <input
+                id="reference-date-input"
+                aria-label={t.dateLabel}
+                type="date"
+                value={referenceDate}
+                onChange={(e) => {
+                  if (e.target.value) onReferenceDateChange(e.target.value);
+                }}
+                className="w-full sm:w-auto px-2.5 py-2 text-xs font-mono tabular-nums text-[#2D3436] bg-[#FDFBF7] border border-[#A3E4D7] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#1ABC9C]"
+              />
+              {!isToday && (
+                <button
+                  type="button"
+                  onClick={() => onReferenceDateChange(todayISO)}
+                  title={t.todayBtn}
+                  className="p-2 text-[#008080] hover:bg-[#E8F8F5] border border-[#A3E4D7] rounded-2xl transition-colors cursor-pointer shrink-0"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
 
       {/* Scrollable Schedule Stream */}
-      <div className="@container flex-1 lg:overflow-y-auto overflow-x-hidden px-4 sm:px-7 py-6 space-y-6">
+      <div className="@container flex-1 lg:overflow-y-auto overflow-x-hidden px-4 sm:px-7 py-5 space-y-5 bg-[#FDFBF7]">
         {filtered.length === 0 ? (
           <div className="border border-[#E5E7EB] rounded-lg p-10 text-center bg-[#F4F6F8]/40">
             <p className="text-base font-bold text-[#111827]">

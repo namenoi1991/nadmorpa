@@ -311,10 +311,10 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
   const defaultPatientForAdd = selectedPatientId === 'all' ? undefined : selectedPatientId;
 
   const scheduleTabs: { id: MedicationScheduleViewMode; label: string }[] = [
-    { id: 'day', label: mt.viewDay },
-    { id: 'week', label: mt.viewWeek },
-    { id: 'month', label: mt.viewMonth },
-    { id: 'year', label: mt.viewYear },
+    { id: 'day', label: 'รายวัน' },
+    { id: 'week', label: 'สัปดาห์' },
+    { id: 'month', label: 'รายเดือน' },
+    { id: 'year', label: 'รายปี' },
   ];
 
   // Count how many active medications will run out before the patient's next appointment
@@ -327,42 +327,32 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
   );
 
   return (
-    <div className="space-y-6">
-      {/* Header Banner */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div className="space-y-5">
+      {/* Clean Cozy Header Banner (no .ics download clutter!) */}
+      <section className="cozy-card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="text-xl font-bold text-slate-900 tracking-tight">{mt.titleList}</h1>
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+            <h1 className="font-heading text-xl font-bold text-[#008080] tracking-tight">
+              {mt.titleList}
+            </h1>
             {shortMedsCount > 0 && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-md tabular-nums">
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-[#E74C3C] bg-[#FFF0F0] border border-[#FF6B6B]/35 px-2.5 py-0.5 rounded-full tabular-nums">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                {shortMedsCount}
+                ใกล้หมด {shortMedsCount} ตัว
               </span>
             )}
           </div>
-          <p className="text-xs text-slate-500">{mt.subtitleList}</p>
+          <p className="text-xs text-[#636E72]">{mt.subtitleList}</p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
-          {activeMedications.length > 0 && (
-            <button
-              type="button"
-              onClick={() => onDownloadAllMedicationsIcs(activeMedications)}
-              className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Download className="w-4 h-4 text-slate-500 shrink-0" />
-              <span>{ct.medCalIcsAllBtn}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => onOpenAddMedication(defaultPatientForAdd)}
-            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-sm font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>{mt.addOrScanBtn.replace(/^\+\s*/, '')}</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => onOpenAddMedication(defaultPatientForAdd)}
+          className="cozy-btn-mint w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          <Plus className="w-4 h-4 shrink-0" />
+          <span>{mt.addOrScanBtn.replace(/^\+\s*/, '')}</span>
+        </button>
       </section>
 
       {/* Orphaned Google Calendar Medication Reminders Cleanup Banner */}
@@ -415,13 +405,17 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
           {/* 4-View Medication Schedule Container */}
           <section
             aria-label={mt.scheduleSectionTitle}
-            className="bg-white border border-slate-200 rounded-xl overflow-hidden"
+            className="cozy-card overflow-hidden"
           >
-            {/* Schedule Toolbar with 4-Period Segmented Control */}
-            <div className="px-5 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-              <h2 className="text-base font-bold text-slate-900">{mt.scheduleSectionTitle}</h2>
+            {/* Clean Equal-Width 4-Period Segmented Control (zero clipping on mobile!) */}
+            <div className="px-4 sm:px-5 py-4 border-b border-[#1ABC9C]/15 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-heading text-base font-bold text-[#008080]">
+                  {mt.scheduleSectionTitle}
+                </h2>
+              </div>
 
-              <div className="inline-flex items-center gap-1 p-1 bg-slate-100 rounded-lg overflow-x-auto">
+              <div className="grid grid-cols-4 gap-1 p-1 bg-[#E8F8F5]/80 rounded-2xl w-full">
                 {scheduleTabs.map((tab) => {
                   const active = scheduleMode === tab.id;
                   return (
@@ -429,10 +423,10 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
                       key={tab.id}
                       type="button"
                       onClick={() => setScheduleMode(tab.id)}
-                      className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`px-2 py-2 text-xs font-heading font-semibold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
                         active
-                          ? 'bg-white text-teal-800 shadow-xs'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'bg-white text-[#008080] shadow-xs'
+                          : 'text-[#636E72] hover:text-[#008080]'
                       }`}
                     >
                       {tab.label}
@@ -444,26 +438,26 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
 
             {/* VIEW 1: DAILY CHECKLIST (1 DAY) */}
             {scheduleMode === 'day' && (
-              <div className="p-5 space-y-5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900">
+              <div className="p-4 sm:p-5 space-y-4">
+                <div className="flex items-center justify-between gap-3 bg-[#FDFBF7] border border-[#1ABC9C]/15 rounded-2xl px-4 py-3">
+                  <div className="min-w-0">
+                    <h3 className="font-heading text-sm sm:text-base font-bold text-[#2D3436] truncate">
                       {formatThaiDateFull(selectedDate, lang)}
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5 tabular-nums">
+                    <p className="text-xs text-[#636E72] mt-0.5 tabular-nums">
                       {mt.dailyProgressLabel}:{' '}
-                      <strong className="font-mono text-teal-800">
+                      <strong className="font-mono text-[#008080]">
                         {dailySlotGroups.takenDoses} / {dailySlotGroups.totalDoses}
                       </strong>{' '}
                       {mt.dosesTakenUnit}
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-1.5">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => setSelectedDate(todayISO)}
-                      className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                      className="px-3 py-1.5 text-xs font-heading font-semibold text-[#008080] bg-[#E8F8F5] hover:bg-[#D1F2EB] rounded-xl transition-colors whitespace-nowrap cursor-pointer"
                     >
                       {t.todayBtn}
                     </button>
@@ -471,7 +465,7 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
                       type="button"
                       onClick={() => setSelectedDate((d) => addDaysISO(d, -1))}
                       aria-label={t.prevMonth}
-                      className="p-2 text-slate-700 hover:bg-slate-100 border border-slate-200 rounded-lg transition-colors cursor-pointer"
+                      className="p-2 text-[#008080] bg-white hover:bg-[#E8F8F5] border border-[#A3E4D7] rounded-xl transition-colors cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>

@@ -514,8 +514,8 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
               </div>
             )}
 
-            <div className="flex items-center gap-1.5 shrink-0">
-              {isSynced && onSyncToCalendar && (
+            {isSynced && onSyncToCalendar && (
+              <div className="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
                   disabled={isSyncingCalendar}
@@ -526,19 +526,8 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
                   <RefreshCw className={`w-3 h-3 ${isSyncingCalendar ? 'animate-spin' : ''}`} />
                   <span>{ct.medCalResyncBtn}</span>
                 </button>
-              )}
-
-              {onDownloadIcs && (
-                <button
-                  type="button"
-                  onClick={() => onDownloadIcs(medication)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-md transition-colors whitespace-nowrap cursor-pointer"
-                >
-                  <Download className="w-3 h-3 text-slate-500" />
-                  <span>{ct.medCalIcsBtn}</span>
-                </button>
-              )}
-            </div>
+              </div>
+            )}
           </div>
 
           {/* Explicit Confirmation before deleting events from Google Calendar */}
