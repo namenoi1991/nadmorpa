@@ -1313,14 +1313,14 @@ function MedicalBookApp() {
   return (
     <>
       <div className="min-h-screen lg:h-screen bg-[#E5F0ED] text-[#2D3436] flex flex-col lg:flex-row lg:overflow-hidden">
-      {/* Desktop Left Cozy Mint Sidebar (lg+) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 bg-[#1ABC9C] text-white shrink-0 shadow-lg z-30">
+      {/* Desktop Left Cozy Mint-to-Teal Gradient Sidebar (lg+) */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 bg-gradient-to-b from-[#28CFAF] via-[#1ABC9C] to-[#0B7A75] text-white shrink-0 shadow-[4px_0_24px_-8px_rgba(11,122,117,0.35)] z-30">
         {/* Horizontal In-App Brand Wordmark (clicking goes Home) */}
         <button
           type="button"
           onClick={handleGoHome}
           title="กลับหน้าแรก"
-          className="px-5 pt-6 pb-5 flex items-center text-left hover:bg-[#16A085]/50 transition-colors cursor-pointer"
+          className="px-5 pt-6 pb-5 flex items-center text-left hover:bg-white/12 transition-colors cursor-pointer"
         >
           <BrandWordmark
             variant="light"
@@ -1355,7 +1355,7 @@ function MedicalBookApp() {
                 className={`w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl transition-all cursor-pointer font-heading ${
                   active
                     ? 'bg-white text-[#008080] font-bold shadow-sm'
-                    : 'text-white/95 hover:bg-[#16A085] font-medium'
+                    : 'text-white/95 hover:bg-white/15 font-medium'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -1369,7 +1369,7 @@ function MedicalBookApp() {
           <button
             type="button"
             onClick={() => openPatientModal('manage')}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl text-white/95 hover:bg-[#16A085] transition-all cursor-pointer font-heading font-medium"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl text-white/95 hover:bg-white/15 transition-all cursor-pointer font-heading font-medium"
           >
             <Users className="w-4 h-4 shrink-0" />
             <span className="truncate">{t.managePatients}</span>
@@ -1378,7 +1378,7 @@ function MedicalBookApp() {
           <button
             type="button"
             onClick={handleOpenCalendarSync}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl text-white/95 hover:bg-[#16A085] transition-all cursor-pointer font-heading font-medium"
+            className="w-full flex items-center gap-3 px-3.5 py-2.5 text-sm rounded-2xl text-white/95 hover:bg-white/15 transition-all cursor-pointer font-heading font-medium"
           >
             <CalendarCheck2 className="w-4 h-4 shrink-0" />
             <span className="truncate">{t.syncCalendar}</span>
@@ -1386,7 +1386,7 @@ function MedicalBookApp() {
         </nav>
 
         {/* Sidebar Footer: Language + User Summary */}
-        <div className="p-4 mt-auto border-t border-white/20 space-y-3 bg-[#16A085]/35">
+        <div className="p-4 mt-auto border-t border-white/20 space-y-3 bg-black/10 backdrop-blur-[1px]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-white/85 truncate font-medium">
               {patients.length} {t.patientCountSuffix} · {allAppointments.length} {t.appointmentsShort}
