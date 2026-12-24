@@ -1,13 +1,21 @@
 import React, { useState } from 'react';
-import { Loader2, LogIn, UserCheck } from 'lucide-react';
+import { Camera, Loader2, LogIn, Pill, UserCheck } from 'lucide-react';
 import { signInWithGoogle } from '../firebase';
 import { detectInAppBrowser } from '../utils/inAppBrowser';
 
 interface GuestBannerProps {
   onNotify: (msg: string) => void;
+  onScanAppointment?: () => void;
+  onScanMedication?: () => void;
+  hasPatients?: boolean;
 }
 
-export const GuestBanner: React.FC<GuestBannerProps> = ({ onNotify }) => {
+export const GuestBanner: React.FC<GuestBannerProps> = ({
+  onNotify,
+  onScanAppointment,
+  onScanMedication,
+  hasPatients = false,
+}) => {
   const [signingIn, setSigningIn] = useState(false);
   const inApp = detectInAppBrowser();
 
@@ -35,22 +43,45 @@ export const GuestBanner: React.FC<GuestBannerProps> = ({ onNotify }) => {
         <div className="flex items-center gap-2 min-w-0">
           <UserCheck className="w-4 h-4 text-sky-700 shrink-0" />
           <span className="leading-snug">
-            <strong>โหมดลิงก์เชิญ (ไม่ต้องล็อกอิน)</strong> — ดูและอัปโหลดใบนัด/ยาได้ • หากต้องการเพิ่มผู้ป่วยใหม่กรุณาเข้าสู่ระบบด้วย Google
+            <strong>โหมดลิงก์เชิญ (ไม่ต้องล็อกอิน)</strong> — ถ่ายรูปใบนัดและใบยาได้ • หากต้องการเพิ่มผู้ป่วยใหม่กรุณาเข้าสู่ระบบด้วย Google
           </span>
         </div>
-        <button
-          type="button"
-          disabled={signingIn}
-          onClick={() => void handleUpgradeLogin()}
-          className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-white bg-[#0F766E] hover:bg-teal-800 disabled:opacity-60 rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          {signingIn ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          ) : (
-            <LogIn className="w-3.5 h-3.5" />
+
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          {hasPatients && onScanAppointment && (
+            <button
+              type="button"
+              onClick={onScanAppointment}
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-[#0F766E] hover:bg-teal-800 rounded transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Camera className="w-3.5 h-3.5" />
+              ถ่ายรูปใบนัด
+            </button>
           )}
-          เข้าสู่ระบบด้วย Google
-        </button>
+          {hasPatients && onScanMedication && (
+            <button
+              type="button"
+              onClick={onScanMedication}
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-teal-900 bg-white hover:bg-teal-50 border border-teal-300 rounded transition-colors whitespace-nowrap cursor-pointer"
+            >
+              <Pill className="w-3.5 h-3.5 text-[#0F766E]" />
+              ถ่ายรูปใบยา
+            </button>
+          )}
+          <button
+            type="button"
+            disabled={signingIn}
+            onClick={() => void handleUpgradeLogin()}
+            className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-sky-900 bg-white hover:bg-sky-100 border border-sky-300 disabled:opacity-60 rounded transition-colors whitespace-nowrap cursor-pointer"
+          >
+            {signingIn ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <LogIn className="w-3.5 h-3.5" />
+            )}
+            ล็อกอิน Google
+          </button>
+        </div>
       </div>
     </div>
   );

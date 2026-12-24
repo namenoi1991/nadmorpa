@@ -198,16 +198,18 @@ function MedicalBookApp() {
       return null;
     }
   });
-  const [pendingActionScan, setPendingActionScan] = useState<boolean>(() => {
+  const [pendingAction, setPendingAction] = useState<'scan' | 'scan-med' | null>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('action') === 'scan') {
-        sessionStorage.setItem('nadmorpa_pending_action_scan', '1');
-        return true;
+      const act = params.get('action');
+      if (act === 'scan' || act === 'scan-med') {
+        sessionStorage.setItem('nadmorpa_pending_action', act);
+        return act;
       }
-      return sessionStorage.getItem('nadmorpa_pending_action_scan') === '1';
+      const saved = sessionStorage.getItem('nadmorpa_pending_action');
+      return saved === 'scan' || saved === 'scan-med' ? saved : null;
     } catch {
-      return false;
+      return null;
     }
   });
   const [joiningFromLink, setJoiningFromLink] = useState(false);
@@ -309,10 +311,10 @@ function MedicalBookApp() {
       .catch((err: unknown) => {
         if (!active) return;
         setPendingJoinCode(null);
-        setPendingActionScan(false);
+        setPendingAction(null);
         try {
           sessionStorage.removeItem('nadmorpa_pending_join_code');
-          sessionStorage.removeItem('nadmorpa_pending_action_scan');
+          sessionStorage.removeItem('nadmorpa_pending_action');
         } catch {
           // ignore
         }
@@ -762,20 +764,42 @@ function MedicalBookApp() {
     }
   }, [profileReady, waitingForInitialProfiles]);
 
-  // Auto-open the Scan/Camera slip modal when arriving via a LINE ?join=CODE&action=scan link
+  // Auto-open the Appointment Scan or Medication Scan modal when arriving via LINE ?join=CODE&action=...
   useEffect(() => {
-    if (!pendingActionScan || !initialLoadDone || joiningFromLink || pendingJoinCode) return;
+    if (!pendingAction || !initialLoadDone || joiningFromLink || pendingJoinCode) return;
     if (patients.length === 0) return;
-    setPendingActionScan(false);
+    const actionToRun = pendingAction;
+    setPendingAction(null);
     try {
-      sessionStorage.removeItem('nadmorpa_pending_action_scan');
+      sessionStorage.removeItem('nadmorpa_pending_action');
     } catch {
       // ignore storage errors
     }
-    setEditingAppointment(null);
-    setFormDefaultDate(undefined);
-    setFormModalOpen(true);
-  }, [pendingActionScan, initialLoadDone, joiningFromLink, pendingJoinCode, patients.length]);
+    if (actionToRun === 'scan-med') {
+      const targetPid =
+        selectedPatientId !== 'all' && patientMap[selectedPatientId]
+          ? selectedPatientId
+          : patients[0]?.id || '';
+      setViewMode('medications');
+      setEditingMedication(null);
+      setMedFormDefaultPatientId(targetPid);
+      setMedFormLinkedApptId('');
+      setMedFormDefaultStartDate(undefined);
+      setMedFormModalOpen(true);
+    } else {
+      setEditingAppointment(null);
+      setFormDefaultDate(undefined);
+      setFormModalOpen(true);
+    }
+  }, [
+    pendingAction,
+    initialLoadDone,
+    joiningFromLink,
+    pendingJoinCode,
+    patients,
+    selectedPatientId,
+    patientMap,
+  ]);
 
   // Handlers
   const openPatientModal = (tab: PatientModalTab, focusPatientId?: string) => {
@@ -1247,7 +1271,14 @@ function MedicalBookApp() {
   return (
     <>
       <div className="min-h-screen lg:h-screen bg-[#F4F6F8] text-[#111827] flex flex-col lg:overflow-hidden">
-      {user.isAnonymous && <GuestBanner onNotify={showToast} />}
+      {user.isAnonymous && (
+        <GuestBanner
+          onNotify={showToast}
+          hasPatients={patients.length > 0}
+          onScanAppointment={() => handleOpenNewModal()}
+          onScanMedication={() => handleOpenAddMedication(defaultFormPatientId)}
+        />
+      )}
       <InstallAppBanner />
       {/* Top Command Header */}
       <header className="sticky top-0 lg:static z-30 bg-white border-b-2 border-[#111827] shrink-0">

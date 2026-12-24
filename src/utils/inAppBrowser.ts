@@ -49,14 +49,16 @@ export function buildLineShareUrl(rawUrl?: string): string {
 export function buildPatientJoinUrl(
   shareCode: string,
   origin?: string,
-  options?: { scan?: boolean },
+  options?: { scan?: boolean; action?: 'scan' | 'scan-med' },
 ): string {
   const base = (
     origin ?? (typeof window !== 'undefined' ? window.location.origin : '')
   ).replace(/\/+$/, '');
   const code = shareCode.trim().toUpperCase();
   const params = new URLSearchParams({ join: code });
-  if (options?.scan) {
+  if (options?.action) {
+    params.set('action', options.action);
+  } else if (options?.scan) {
     params.set('action', 'scan');
   }
   return `${base}/?${params.toString()}`;

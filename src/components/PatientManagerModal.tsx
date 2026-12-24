@@ -162,21 +162,24 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
   const isGuest = user.isAnonymous;
 
   const handleCopyInviteLink = async (patient: PatientView) => {
-    const inviteUrl = buildPatientJoinUrl(patient.shareCode, undefined, { scan: true });
+    const inviteUrl = buildPatientJoinUrl(patient.shareCode, undefined, { action: 'scan' });
     try {
       await navigator.clipboard.writeText(inviteUrl);
       setCopiedLinkId(patient.id);
-      onNotify(`คัดลอกลิงก์ถ่ายใบนัดสำหรับส่ง LINE แล้ว (ไม่ต้องล็อกอิน)`);
+      onNotify(`คัดลอกลิงก์ถ่ายใบนัด/ใบยาสำหรับส่ง LINE แล้ว (ไม่ต้องล็อกอิน)`);
       setTimeout(() => setCopiedLinkId((prev) => (prev === patient.id ? null : prev)), 2500);
     } catch {
       setError(t.copyFailedToast);
     }
   };
 
-  const handleShareLineInvite = (patient: PatientView) => {
-    const inviteUrl = buildPatientJoinUrl(patient.shareCode, undefined, { scan: true });
+  const handleShareLineInvite = (patient: PatientView, mode: 'scan' | 'scan-med' = 'scan') => {
+    const inviteUrl = buildPatientJoinUrl(patient.shareCode, undefined, { action: mode });
     const label = formatPatientDisplay(patient);
-    const message = `กดลิงก์นี้เพื่อถ่ายรูป/อัปโหลดบัตรนัดของ "${label}" ได้เลยครับ (ไม่ต้องล็อกอินอีเมล)\n${inviteUrl}`;
+    const message =
+      mode === 'scan-med'
+        ? `กดลิงก์นี้เพื่อถ่ายรูปซองยา/ใบยาของ "${label}" ได้เลยครับ (ไม่ต้องล็อกอินอีเมล)\n${inviteUrl}`
+        : `กดลิงก์นี้เพื่อถ่ายรูปบัตรนัดหรือใบยาของ "${label}" ได้เลยครับ (ไม่ต้องล็อกอินอีเมล)\n${inviteUrl}`;
     window.open(buildLineShareMessageUrl(message), '_blank', 'noopener,noreferrer');
   };
 
@@ -963,7 +966,7 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
 
                         <div className="flex flex-wrap items-center gap-2 bg-emerald-50/70 border border-emerald-200 rounded-lg px-3 py-2">
                           <span className="text-xs text-emerald-900 font-medium">
-                            ส่งให้ครอบครัวกดถ่ายรูปใบนัดได้เลย (ไม่ต้องล็อกอิน):
+                            ส่งให้ครอบครัวกดถ่ายรูปใบนัด/ใบยาได้เลย (ไม่ต้องล็อกอิน):
                           </span>
                           <div className="flex flex-wrap items-center gap-1.5 ml-auto">
                             <button
@@ -979,17 +982,25 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
                               ) : (
                                 <>
                                   <Copy className="w-3.5 h-3.5" />
-                                  คัดลอกลิงก์ LINE
+                                  คัดลอกลิงก์
                                 </>
                               )}
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleShareLineInvite(patient)}
+                              onClick={() => handleShareLineInvite(patient, 'scan')}
                               className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-[#06C755] hover:bg-emerald-600 rounded-md transition-colors whitespace-nowrap cursor-pointer"
                             >
                               <Share2 className="w-3.5 h-3.5" />
-                              ส่งลิงก์ถ่ายใบนัด (LINE)
+                              ส่งลิงก์ใบนัด (LINE)
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleShareLineInvite(patient, 'scan-med')}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-white bg-teal-700 hover:bg-teal-800 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                            >
+                              <Pill className="w-3.5 h-3.5" />
+                              ส่งลิงก์ใบยา (LINE)
                             </button>
                           </div>
                         </div>
