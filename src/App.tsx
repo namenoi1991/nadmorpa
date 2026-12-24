@@ -1313,16 +1313,16 @@ function MedicalBookApp() {
   return (
     <>
       <div className="min-h-screen lg:h-screen bg-[#E5F0ED] text-[#2D3436] flex flex-col lg:flex-row lg:overflow-hidden">
-      {/* Desktop Left Cozy Aqua-Mint to Deep Ocean-Teal Gradient Sidebar (lg+) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 bg-[linear-gradient(168deg,#4CE2C5_0%,#1ABC9C_30%,#0B7E7E_65%,#044454_100%)] text-white shrink-0 shadow-[6px_0_28px_-8px_rgba(4,68,84,0.42)] z-30 relative overflow-hidden">
-        {/* Soft luminous ambient glow at top for unmistakable gradient depth */}
+      {/* Desktop Left Cozy Green-to-Blue Gradient Sidebar (lg+) */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 bg-[linear-gradient(165deg,#34D399_0%,#1ABC9C_32%,#0EA5E9_72%,#2563EB_100%)] text-white shrink-0 shadow-[6px_0_28px_-8px_rgba(37,99,235,0.38)] z-30 relative overflow-hidden">
+        {/* Soft luminous ambient glow for unmistakable green-to-blue gradient depth */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-16 -left-16 w-56 h-56 rounded-full bg-[#A8FDE7]/40 blur-2xl"
+          className="pointer-events-none absolute -top-16 -left-16 w-56 h-56 rounded-full bg-[#A7F3D0]/40 blur-2xl"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-20 -right-12 w-56 h-56 rounded-full bg-[#022C38]/45 blur-2xl"
+          className="pointer-events-none absolute -bottom-20 -right-12 w-56 h-56 rounded-full bg-[#1E3A8A]/45 blur-2xl"
         />
         {/* Horizontal In-App Brand Wordmark (clicking goes Home) */}
         <button
@@ -1395,7 +1395,7 @@ function MedicalBookApp() {
         </nav>
 
         {/* Sidebar Footer: Language + User Summary */}
-        <div className="relative z-10 p-4 mt-auto border-t border-white/20 space-y-3 bg-[#022C38]/25 backdrop-blur-[2px]">
+        <div className="relative z-10 p-4 mt-auto border-t border-white/20 space-y-3 bg-[#1E3A8A]/25 backdrop-blur-[2px]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-white/85 truncate font-medium">
               {patients.length} {t.patientCountSuffix} · {allAppointments.length} {t.appointmentsShort}
