@@ -120,13 +120,30 @@ export async function requestGoogleCalendarToken(): Promise<string> {
   }
   calendarProvider.setCustomParameters(customParams);
 
-  const result = await signInWithPopup(auth, calendarProvider);
-  const credential = GoogleAuthProvider.credentialFromResult(result);
-  if (!credential?.accessToken) {
-    throw new Error('ไม่สามารถรับสิทธิ์เข้าถึง Google Calendar ได้ กรุณาลองใหม่อีกครั้ง');
+  try {
+    const result = await signInWithPopup(auth, calendarProvider);
+    const credential = GoogleAuthProvider.credentialFromResult(result);
+    if (!credential?.accessToken) {
+      throw new Error('ไม่สามารถรับสิทธิ์เข้าถึง Google Calendar ได้ กรุณาลองใหม่อีกครั้ง');
+    }
+    cachedCalendarAccessToken = credential.accessToken;
+    return credential.accessToken;
+  } catch (err: unknown) {
+    const code = (err as { code?: string })?.code ?? '';
+    if (code === 'auth/popup-blocked') {
+      const e = new Error(
+        'เบราว์เซอร์บล็อกหน้าต่างเชื่อมต่อ Google Calendar — กรุณากดปุ่มเวลาด้านบนเพื่อเพิ่มลงปฏิทินมือถือได้ทันที (ไม่ติดบล็อก)',
+      ) as Error & { code?: string };
+      e.code = code;
+      throw e;
+    }
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+      const e = new Error('ยกเลิกการเชื่อมต่อ Google Calendar') as Error & { code?: string };
+      e.code = code;
+      throw e;
+    }
+    throw err;
   }
-  cachedCalendarAccessToken = credential.accessToken;
-  return credential.accessToken;
 }
 
 export async function signOutUser() {

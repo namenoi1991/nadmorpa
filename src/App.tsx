@@ -1032,6 +1032,7 @@ function MedicalBookApp() {
   ): Promise<T> => {
     let token = getCalendarAccessToken();
     if (!token) {
+      // Single popup directly inside user click gesture (never chain a second popup after an await)
       token = await requestGoogleCalendarToken();
     }
     try {
@@ -1039,8 +1040,9 @@ function MedicalBookApp() {
     } catch (err) {
       if (err instanceof CalendarAuthError) {
         clearCalendarAccessToken();
-        const freshToken = await requestGoogleCalendarToken();
-        return await task(freshToken);
+        throw new Error(
+          'สิทธิ์เชื่อมต่อ Google Calendar หมดอายุ กรุณากดสวิตช์ซิงก์อีกครั้ง หรือกดปุ่มเวลาด้านบนเพื่อเพิ่มลงปฏิทินมือถือโดยตรงครับ',
+        );
       }
       throw err;
     }
@@ -1070,7 +1072,12 @@ function MedicalBookApp() {
       });
       showToast(`${ct.medCalSyncedToast} (${med.name})`);
     } catch (err: unknown) {
+      const code = (err as { code?: string })?.code ?? '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return;
+      }
       showToast(err instanceof Error ? err.message : t.errorGeneric);
+      throw err;
     } finally {
       setSyncingMedId(null);
     }
@@ -1093,7 +1100,12 @@ function MedicalBookApp() {
       await deleteMedicationCalendarSync(user.uid, med.patientId, med.id);
       showToast(`${ct.medCalUnsyncedToast} (${med.name})`);
     } catch (err: unknown) {
+      const code = (err as { code?: string })?.code ?? '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        return;
+      }
       showToast(err instanceof Error ? err.message : t.errorGeneric);
+      throw err;
     } finally {
       setSyncingMedId(null);
     }

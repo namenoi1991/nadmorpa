@@ -360,6 +360,65 @@ export function resolveMedicationUntilDate(med: Medication): string {
   return addDaysISO(startDate, 29);
 }
 
+function formatCompactLocalDateTime(dt: {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+}): string {
+  return (
+    String(dt.year).padStart(4, '0') +
+    String(dt.month).padStart(2, '0') +
+    String(dt.day).padStart(2, '0') +
+    'T' +
+    String(dt.hour).padStart(2, '0') +
+    String(dt.minute).padStart(2, '0') +
+    '00'
+  );
+}
+
+/**
+ * Builds direct zero-popup Google Calendar "Add Event" URLs (one per time slot)
+ * that open the native Google Calendar app on Android/iOS with recurring RRULE pre-filled.
+ */
+export function buildGoogleCalendarMedicationLinks(
+  med: Medication,
+  patient: PatientView | null | undefined,
+  lang: AppLanguage = 'th',
+): Array<{
+  slot: MedicationTimeSlot;
+  timeHHMM: string;
+  slotLabel: string;
+  doseText: string;
+  untilDate: string;
+  url: string;
+}> {
+  const { untilDate, slots } = buildMedicationCalendarPayloads(med, patient, lang);
+  return slots.map((item) => {
+    const timeHHMM = MEDICATION_SLOT_DEFAULT_TIMES[item.slot] || '08:00';
+    const slotLabel = getTimeSlotLabel(item.slot, lang);
+    const doseText = `${formatNumericQuantity(getDoseForSlot(med, item.slot))} ${med.doseUnit}`;
+    const dates = `${formatCompactLocalDateTime(item.startLocal)}/${formatCompactLocalDateTime(item.endLocal)}`;
+    const params = new URLSearchParams({
+      action: 'TEMPLATE',
+      text: item.summary,
+      dates,
+      ctz: 'Asia/Bangkok',
+      details: item.description,
+      recur: `RRULE:${item.rrule}`,
+    });
+    return {
+      slot: item.slot,
+      timeHHMM,
+      slotLabel,
+      doseText,
+      untilDate,
+      url: `https://calendar.google.com/calendar/render?${params.toString()}`,
+    };
+  });
+}
+
 export function buildMedicationCalendarPayloads(
   med: Medication,
   patient: PatientView | null | undefined,
