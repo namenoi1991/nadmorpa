@@ -158,7 +158,7 @@ export const UpcomingHero: React.FC<UpcomingHeroProps> = ({
   };
 
   return (
-    <div className="flex-1 p-4 sm:p-5 bg-[#D4E5E0] lg:overflow-y-auto">
+    <div className="flex-1 p-4 sm:p-5 bg-[#C6EEE6] lg:overflow-y-auto">
     <section
       aria-label={t.nextUpcomingLabel}
       className="cozy-card flex flex-col justify-between p-5 sm:p-5"

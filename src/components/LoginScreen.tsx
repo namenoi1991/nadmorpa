@@ -51,7 +51,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-[#D4E5E0] text-[#2D3436] flex flex-col">
+    <div className="min-h-screen bg-[#C6EEE6] text-[#2D3436] flex flex-col">
       {/* Option 1 Pure White Header Bar with Seamless Mint House-Heart Wordmark */}
       <header className="w-full bg-white text-[#2D3436] border-b-2 border-[#9AD0C4] shadow-[0_3px_14px_-4px_rgba(14,98,81,0.18)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">

@@ -15,10 +15,10 @@
   --color-coral-dark: #E74C3C;
   --color-coral-soft: #FFF0F0;
   --color-teal-header: #008080;
-  --color-cream: #D4E5E0;
+  --color-cream: #C6EEE6;
   --color-surface: #FFFFFF;
-  --color-surface-tint: #F1F7F5;
-  --color-border-card: #9DC4BA;
+  --color-surface-tint: #EFFAF8;
+  --color-border-card: #8DCFC2;
   --color-border-strong: #7FB8AC;
   --color-ink: #2D3436;
   --color-muted: #57656A;
@@ -37,14 +37,14 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #D4E5E0;
+    background-color: #C6EEE6;
     color: #2D3436;
     scroll-behavior: smooth;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #D4E5E0;
+    background-color: #C6EEE6;
     color: #2D3436;
     margin: 0;
   }
@@ -75,8 +75,8 @@
 .cozy-card {
   background-color: #FFFFFF;
   border-radius: 20px;
-  box-shadow: 0 8px 24px -8px rgba(5, 74, 84, 0.16), 0 2px 6px -1px rgba(45, 52, 54, 0.08);
-  border: 1.5px solid #9DC4BA;
+  box-shadow: 0 8px 24px -8px rgba(12, 132, 126, 0.18), 0 2px 6px -1px rgba(26, 188, 156, 0.08);
+  border: 1.5px solid #8DCFC2;
 }
 
 .cozy-btn-mint {

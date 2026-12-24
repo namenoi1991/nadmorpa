@@ -370,7 +370,7 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
       : STATUS_KEYS.filter((key) => key === statusFilter);
 
   return (
-    <div className="flex-1 flex flex-col bg-[#D4E5E0] min-h-0 lg:overflow-hidden">
+    <div className="flex-1 flex flex-col bg-[#C6EEE6] min-h-0 lg:overflow-hidden">
       {/* Clean Filter Bar (no squished search input or clipped tabs on mobile!) */}
       <div className="px-4 sm:px-7 py-3.5 border-b-2 border-[#B2D1C9] bg-white shadow-[0_2px_10px_-4px_rgba(14,98,81,0.12)] space-y-2.5 shrink-0">
         {/* Row 1: Full-width Equal Status Segmented Pills */}
@@ -463,7 +463,7 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
       </div>
 
       {/* Scrollable Schedule Stream */}
-      <div className="@container flex-1 lg:overflow-y-auto overflow-x-hidden px-4 sm:px-7 py-5 space-y-5 bg-[#D4E5E0]">
+      <div className="@container flex-1 lg:overflow-y-auto overflow-x-hidden px-4 sm:px-7 py-5 space-y-5 bg-[#C6EEE6]">
         {filtered.length === 0 ? (
           <div className="border-[1.5px] border-dashed border-[#9ECBC0] rounded-2xl p-10 text-center bg-white shadow-xs">
             <p className="text-base font-bold text-[#111827]">
