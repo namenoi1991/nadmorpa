@@ -234,8 +234,8 @@ export const MonthCalendarView: React.FC<MonthCalendarViewProps> = ({
       className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
       aria-label={t.viewMonth}
     >
-      <div className="xl:col-span-8 bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+      <div className="xl:col-span-8 cozy-card overflow-hidden">
+        <div className="px-5 py-4 border-b-2 border-[#B2D1C9] flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
               {formatMonthYearHeading(year, monthIndex, lang)}
@@ -273,12 +273,12 @@ export const MonthCalendarView: React.FC<MonthCalendarViewProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-7 border-b border-slate-200 bg-slate-50">
+        <div className="grid grid-cols-7 border-b border-[#B2D1C9] bg-[#E8F3F0]">
           {weekdays.map((dayName, idx) => (
             <div
               key={`${idx}_${dayName}`}
               className={`py-2.5 text-center text-xs font-semibold ${
-                idx === 0 ? 'text-rose-600' : 'text-slate-600'
+                idx === 0 ? 'text-rose-600' : 'text-[#0E6251]'
               }`}
             >
               {dayName}
@@ -286,7 +286,7 @@ export const MonthCalendarView: React.FC<MonthCalendarViewProps> = ({
           ))}
         </div>
 
-        <div className="grid grid-cols-7 divide-x divide-y divide-slate-200">
+        <div className="grid grid-cols-7 divide-x divide-y divide-[#C5DDD7]">
           {cells.map((cell) => {
             const dayAppts = byDate.get(cell.iso) ?? [];
             const isSelected = cell.iso === selectedDate;
@@ -365,8 +365,8 @@ export const MonthCalendarView: React.FC<MonthCalendarViewProps> = ({
       </div>
 
       {/* Side Day Detail Panel */}
-      <aside className="xl:col-span-4 bg-white border border-slate-200 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
+      <aside className="xl:col-span-4 cozy-card overflow-hidden">
+        <div className="px-5 py-4 border-b-2 border-[#B2D1C9] bg-[#F1F7F5] flex items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-xs font-medium text-slate-500">{t.appointmentsOnDate}</p>
             <h3 className="text-base font-bold text-slate-900 truncate mt-0.5">

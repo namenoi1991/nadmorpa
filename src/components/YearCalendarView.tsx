@@ -64,7 +64,7 @@ export const YearCalendarView: React.FC<YearCalendarViewProps> = ({
 
   return (
     <section className="space-y-5" aria-label={t.viewYear}>
-      <div className="bg-white border border-slate-200 rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div className="cozy-card px-5 py-4 flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-lg font-bold text-slate-900 tabular-nums">
             {t.viewYear} · {formatDisplayYear(year, lang)}
@@ -113,8 +113,8 @@ export const YearCalendarView: React.FC<YearCalendarViewProps> = ({
               key={m.monthIndex}
               type="button"
               onClick={() => onSelectMonth(year, m.monthIndex)}
-              className={`bg-white border rounded-xl p-5 text-left transition-colors hover:border-teal-600 cursor-pointer flex flex-col justify-between gap-4 ${
-                isCurrentMonth ? 'border-teal-600 ring-1 ring-teal-600/20' : 'border-slate-200'
+              className={`cozy-card p-5 text-left transition-all hover:border-[#1ABC9C] hover:shadow-lg cursor-pointer flex flex-col justify-between gap-4 ${
+                isCurrentMonth ? 'border-[#1ABC9C] ring-2 ring-[#1ABC9C]/25' : 'border-[#B2D1C9]'
               }`}
             >
               <div>

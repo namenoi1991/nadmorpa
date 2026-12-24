@@ -158,9 +158,10 @@ export const UpcomingHero: React.FC<UpcomingHeroProps> = ({
   };
 
   return (
+    <div className="flex-1 p-4 sm:p-5 bg-[#E5F0ED] lg:overflow-y-auto">
     <section
       aria-label={t.nextUpcomingLabel}
-      className="flex-1 flex flex-col justify-between p-5 sm:p-6 bg-white lg:overflow-y-auto"
+      className="cozy-card flex flex-col justify-between p-5 sm:p-5"
     >
       <div>
         {/* Eyebrow + Countdown Tag */}
@@ -210,7 +211,7 @@ export const UpcomingHero: React.FC<UpcomingHeroProps> = ({
             </div>
 
             {/* Hospital / Doctor / HN Meta Box */}
-            <div className="bg-[#F4F6F8] border border-[#E5E7EB] rounded-md px-3.5 py-2.5 mb-4 text-xs text-[#4B5563] leading-relaxed space-y-1">
+            <div className="bg-[#EEF5F3] border border-[#C2DCD5] rounded-xl px-3.5 py-2.5 mb-4 text-xs text-[#4B5563] leading-relaxed space-y-1">
               <div className="font-bold text-[#111827] text-[13px]">{shownHospital}</div>
               {(shownDoctor || patientHN) && (
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
@@ -260,7 +261,7 @@ export const UpcomingHero: React.FC<UpcomingHeroProps> = ({
             {(shownClinicLocation || shownInstructions) && (
               <div
                 role="note"
-                className="bg-[#FFFBEB] border border-[#FDE68A] rounded-2xl p-3.5 text-xs leading-relaxed text-[#92400E] mb-4 space-y-1.5"
+                className="bg-[#FFF8DF] border border-[#EED06B] rounded-2xl p-3.5 text-xs leading-relaxed text-[#7A3F06] mb-4 space-y-1.5"
               >
                 {shownClinicLocation && (
                   <div>
@@ -422,26 +423,27 @@ export const UpcomingHero: React.FC<UpcomingHeroProps> = ({
       </div>
 
       {/* Bottom 3-Column Cozy Stat Cards */}
-      <div className="pt-4 mt-5 grid grid-cols-3 gap-2.5 text-center">
-        <div className="rounded-2xl bg-[#FFF7ED] border border-[#FED7AA]/70 py-3 px-2">
+      <div className="pt-4 mt-5 border-t border-[#D2E3DF] grid grid-cols-3 gap-2.5 text-center">
+        <div className="rounded-2xl bg-[#FFF3E6] border-[1.5px] border-[#F6B982] py-3 px-2">
           <div className="font-mono text-2xl font-bold leading-none tabular-nums text-[#C2410C]">
             {counts.pending}
           </div>
           <div className="font-heading text-[11px] font-semibold text-[#9A3412] mt-1.5">{t.statusPending}</div>
         </div>
-        <div className="rounded-2xl bg-[#E8F8F5] border border-[#A3E4D7]/80 py-3 px-2">
+        <div className="rounded-2xl bg-[#E4F6F2] border-[1.5px] border-[#82C9BA] py-3 px-2">
           <div className="font-mono text-2xl font-bold leading-none tabular-nums text-[#008080]">
             {counts.completed}
           </div>
-          <div className="font-heading text-[11px] font-semibold text-[#16A085] mt-1.5">{t.statusCompleted}</div>
+          <div className="font-heading text-[11px] font-semibold text-[#0E6251] mt-1.5">{t.statusCompleted}</div>
         </div>
-        <div className="rounded-2xl bg-[#FFF0F0] border border-[#FF6B6B]/30 py-3 px-2">
-          <div className="font-mono text-2xl font-bold leading-none tabular-nums text-[#E74C3C]">
+        <div className="rounded-2xl bg-[#FFECEC] border-[1.5px] border-[#F2A3A3] py-3 px-2">
+          <div className="font-mono text-2xl font-bold leading-none tabular-nums text-[#D63031]">
             {counts.postponed}
           </div>
-          <div className="font-heading text-[11px] font-semibold text-[#E74C3C] mt-1.5">{t.statusPostponed}</div>
+          <div className="font-heading text-[11px] font-semibold text-[#C0392B] mt-1.5">{t.statusPostponed}</div>
         </div>
       </div>
     </section>
+    </div>
   );
 };

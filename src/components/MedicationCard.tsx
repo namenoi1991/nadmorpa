@@ -184,13 +184,13 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
 
   return (
     <article
-      className={`bg-white border rounded-xl p-5 space-y-3.5 transition-colors ${
+      className={`cozy-card p-5 space-y-3.5 transition-all ${
         !medication.isActive
-          ? 'border-slate-200 opacity-75'
+          ? 'border-[#B2D1C9] opacity-80'
           : (!supply.isAsNeeded && supply.appointmentComparison.status === 'short') ||
               supply.expiryStatus === 'expired'
-            ? 'border-amber-300'
-            : 'border-slate-200'
+            ? 'border-[#F0A830] border-l-[5px] border-l-[#F0A830]'
+            : 'border-[#B2D1C9] border-l-[5px] border-l-[#1ABC9C]'
       }`}
     >
       {/* Top Row: Name + Type + Actions */}
@@ -317,7 +317,7 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
 
       {/* Supply Metrics & Run-Out Date Row (or As-Needed Status + Expiry) */}
       {supply.isAsNeeded ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-slate-100 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-[#CFE2DD] text-xs">
           <div className="space-y-1">
             <p className="text-slate-500">{mt.usageModeLabel}</p>
             <div className="flex flex-wrap items-center gap-2">
@@ -350,7 +350,7 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-slate-100 text-xs">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 border-t border-[#CFE2DD] text-xs">
             <div className="space-y-0.5 tabular-nums">
               <p className="text-slate-500">{mt.totalQuantityLabel.split('(')[0].trim()}</p>
               <p className="font-semibold text-slate-900">
@@ -470,7 +470,7 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
       )}
 
       {medication.instructions && (
-        <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-2">
+        <p className="text-xs text-[#455459] bg-[#F1F7F5] border border-[#C2DCD5] rounded-xl px-3 py-2">
           <span className="font-semibold text-slate-700">{mt.instructionsLabel}:</span>{' '}
           {medication.instructions}
         </p>
@@ -478,7 +478,7 @@ export const MedicationCard: React.FC<MedicationCardProps> = ({
 
       {/* Per-User Google Calendar Recurring Reminder Toggle + .ics Backup (Active Meds Only) */}
       {medication.isActive && (onSyncToCalendar || onDownloadIcs) && (
-        <div className="pt-3 border-t border-slate-100 space-y-2.5">
+        <div className="pt-3 border-t border-[#CFE2DD] space-y-2.5">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             {onSyncToCalendar && (
               <div className="flex items-center gap-2.5 min-w-0">

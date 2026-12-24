@@ -1255,7 +1255,7 @@ function MedicalBookApp() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center">
+      <div className="min-h-screen bg-[#E5F0ED] flex items-center justify-center">
         <div className="cozy-card px-6 py-4 flex items-center gap-3 text-sm text-[#008080] font-heading">
           <Loader2 className="w-5 h-5 animate-spin text-[#1ABC9C]" />
           <span>{t.loadingApp}</span>
@@ -1275,7 +1275,7 @@ function MedicalBookApp() {
 
   if (!profileReady || joiningFromLink || (!initialLoadDone && waitingForInitialProfiles)) {
     return (
-      <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center">
+      <div className="min-h-screen bg-[#E5F0ED] flex items-center justify-center">
         <div className="cozy-card px-6 py-4 flex items-center gap-3 text-sm text-[#008080] font-heading">
           <Loader2 className="w-5 h-5 animate-spin text-[#1ABC9C]" />
           <span>
@@ -1300,7 +1300,7 @@ function MedicalBookApp() {
 
   return (
     <>
-      <div className="min-h-screen lg:h-screen bg-[#FDFBF7] text-[#2D3436] flex flex-col lg:flex-row lg:overflow-hidden">
+      <div className="min-h-screen lg:h-screen bg-[#E5F0ED] text-[#2D3436] flex flex-col lg:flex-row lg:overflow-hidden">
       {/* Desktop Left Cozy Mint Sidebar (lg+) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 bg-[#1ABC9C] text-white shrink-0 shadow-lg z-30">
         {/* Horizontal In-App Brand Wordmark (clicking goes Home) */}
@@ -1402,7 +1402,7 @@ function MedicalBookApp() {
       <InstallAppBanner />
 
       {/* Mobile Top Bar — Option 1 Pure White with Seamless Mint House-Heart Wordmark (< lg) */}
-      <header className="lg:hidden sticky top-0 z-30 bg-white text-[#2D3436] border-b border-[#A3E4D7]/55 shadow-[0_4px_16px_-8px_rgba(0,128,128,0.16)] shrink-0">
+      <header className="lg:hidden sticky top-0 z-30 bg-white text-[#2D3436] border-b-2 border-[#9AD0C4] shadow-[0_3px_14px_-4px_rgba(14,98,81,0.18)] shrink-0">
         <div className="px-4 h-15 flex items-center justify-between gap-2">
           <button
             type="button"
@@ -1418,7 +1418,7 @@ function MedicalBookApp() {
           </button>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <div className="bg-[#FDFBF7] text-[#2D3436] rounded-xl">
+            <div className="bg-[#EEF5F3] border border-[#B2D1C9] text-[#2D3436] rounded-xl">
               <LanguageSwitcher variant="dropdown" />
             </div>
             <button
@@ -1435,7 +1435,7 @@ function MedicalBookApp() {
 
       {/* Main Workspace */}
       {patients.length === 0 ? (
-        <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 pb-24 lg:pb-10 overflow-y-auto bg-[#FDFBF7]">
+        <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 pb-24 lg:pb-10 overflow-y-auto bg-[#E5F0ED]">
           <section
             aria-label={t.welcomeTitle}
             className="cozy-card p-8 sm:p-10 max-w-2xl w-full text-center space-y-6 rounded-[24px]"
@@ -1476,12 +1476,12 @@ function MedicalBookApp() {
               </button>
             </div>
 
-            <div className="pt-5 border-t border-[#1ABC9C]/15 grid grid-cols-1 sm:grid-cols-2 gap-4 text-left text-xs text-[#636E72]">
-              <div className="bg-[#FDFBF7] p-3.5 rounded-2xl">
+            <div className="pt-5 border-t border-[#C2DCD5] grid grid-cols-1 sm:grid-cols-2 gap-4 text-left text-xs text-[#57656A]">
+              <div className="bg-[#EEF5F3] border border-[#C2DCD5] p-3.5 rounded-2xl">
                 <p className="font-heading font-semibold text-[#2D3436]">{t.loginFeature2Title}</p>
                 <p className="mt-1 leading-relaxed">{t.loginFeature2Desc}</p>
               </div>
-              <div className="bg-[#FDFBF7] p-3.5 rounded-2xl">
+              <div className="bg-[#EEF5F3] border border-[#C2DCD5] p-3.5 rounded-2xl">
                 <p className="font-heading font-semibold text-[#2D3436]">{t.loginFeature4Title}</p>
                 <p className="mt-1 leading-relaxed">{t.loginFeature4Desc}</p>
               </div>
@@ -1489,9 +1489,9 @@ function MedicalBookApp() {
           </section>
         </main>
       ) : viewMode === 'list' ? (
-        <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[360px_1fr] xl:grid-cols-[410px_1fr] lg:overflow-hidden pb-24 lg:pb-0 bg-[#FDFBF7]">
+        <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[380px_1fr] xl:grid-cols-[420px_1fr] lg:overflow-hidden pb-24 lg:pb-0 bg-[#E5F0ED]">
           {/* Home View: Patient Bar + Next Appointment Hero + Appointment List */}
-          <aside className="bg-white lg:border-r border-b lg:border-b-0 border-[#1ABC9C]/15 flex flex-col min-h-0 lg:overflow-hidden">
+          <aside className="bg-[#E5F0ED] lg:border-r-2 border-b-2 lg:border-b-0 border-[#B2D1C9] flex flex-col min-h-0 lg:overflow-hidden">
             <PatientBar
               patients={patients}
               selectedPatientId={selectedPatientId}
@@ -1527,7 +1527,7 @@ function MedicalBookApp() {
           </aside>
 
           {/* Right Main Content Pane */}
-          <section className="flex flex-col min-w-0 min-h-0 bg-white lg:overflow-hidden">
+          <section className="flex flex-col min-w-0 min-h-0 bg-[#E5F0ED] lg:overflow-hidden">
             <AppointmentListView
               appointments={filteredAppointments}
               patientMap={patientMap}
@@ -1552,7 +1552,7 @@ function MedicalBookApp() {
           </section>
         </main>
       ) : (
-        <main className="flex-1 min-h-0 flex flex-col lg:overflow-hidden pb-24 lg:pb-0 bg-[#FDFBF7]">
+        <main className="flex-1 min-h-0 flex flex-col lg:overflow-hidden pb-24 lg:pb-0 bg-[#E5F0ED]">
           {/* Dedicated View (Month / Year / Medications): NO Upcoming Appointment Hero! */}
           <PatientBar
             patients={patients}
@@ -1566,7 +1566,7 @@ function MedicalBookApp() {
             onNotify={showToast}
           />
 
-          <section className="flex-1 min-h-0 lg:overflow-y-auto px-4 sm:px-7 py-5 bg-[#FDFBF7]">
+          <section className="flex-1 min-h-0 lg:overflow-y-auto px-4 sm:px-7 py-5 bg-[#E5F0ED]">
             {viewMode === 'month' ? (
               <MonthCalendarView
                 year={calendarYear}
@@ -1629,7 +1629,7 @@ function MedicalBookApp() {
       )}
 
       {/* Subtle Desktop Utility Strip */}
-      <footer className="hidden lg:flex h-9 bg-[#FFFFFF] border-t border-[#1ABC9C]/15 text-[#636E72] font-mono text-[11px] items-center justify-between gap-4 px-6 shrink-0">
+      <footer className="hidden lg:flex h-9 bg-[#FFFFFF] border-t-2 border-[#B2D1C9] text-[#57656A] font-mono text-[11px] items-center justify-between gap-4 px-6 shrink-0">
         <div className="flex items-center gap-3 min-w-0 truncate">
           <span className="truncate text-[#2D3436] font-sans font-medium">{t.appName} · {user.displayName || user.email || 'โหมดลิงก์เชิญ'}</span>
           <span aria-hidden="true">·</span>
@@ -1662,7 +1662,7 @@ function MedicalBookApp() {
       {/* Mobile Bottom Navigation Bar (< lg) — Larger, inviting touch targets */}
       <nav
         aria-label="เมนูหลักมือถือ"
-        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#1ABC9C]/25 shadow-[0_-6px_24px_-6px_rgba(0,128,128,0.16)] px-2 pt-2 pb-safe flex items-center justify-around"
+        className="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t-2 border-[#9AD0C4] shadow-[0_-6px_24px_-6px_rgba(14,98,81,0.22)] px-2 pt-2 pb-safe flex items-center justify-around"
       >
         {navItems.map((item) => {
           const active = viewMode === item.id;
@@ -1678,7 +1678,7 @@ function MedicalBookApp() {
               className={`flex-1 flex flex-col items-center justify-center gap-1 min-h-[58px] mx-0.5 py-2 px-1 rounded-2xl transition-all active:scale-95 cursor-pointer ${
                 active
                   ? 'bg-[#E8F8F5] text-[#16A085] font-bold shadow-xs'
-                  : 'text-[#636E72] hover:text-[#008080] hover:bg-[#FDFBF7]'
+                  : 'text-[#57656A] hover:text-[#008080] hover:bg-[#EEF5F3]'
               }`}
             >
               <Icon className="w-6 h-6" />
@@ -1691,7 +1691,7 @@ function MedicalBookApp() {
         <button
           type="button"
           onClick={() => openPatientModal('manage')}
-          className="flex-1 flex flex-col items-center justify-center gap-1 min-h-[58px] mx-0.5 py-2 px-1 rounded-2xl text-[#636E72] hover:text-[#008080] hover:bg-[#FDFBF7] transition-all active:scale-95 cursor-pointer"
+          className="flex-1 flex flex-col items-center justify-center gap-1 min-h-[58px] mx-0.5 py-2 px-1 rounded-2xl text-[#57656A] hover:text-[#008080] hover:bg-[#EEF5F3] transition-all active:scale-95 cursor-pointer"
         >
           <Users className="w-6 h-6" />
           <span className="font-heading text-[11.5px] leading-none whitespace-nowrap">

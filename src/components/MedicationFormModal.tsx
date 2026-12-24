@@ -974,7 +974,7 @@ export const MedicationFormModal: React.FC<MedicationFormModalProps> = ({
                     </label>
 
                     {usePerSlotDose && (
-                      <div className="bg-[#FDFBF7] border border-[#A3E4D7] rounded-xl p-3.5 space-y-2.5">
+                      <div className="bg-[#EEF5F3] border border-[#A7CFC6] rounded-xl p-3.5 space-y-2.5">
                         {timesOfDay.map((slot) => (
                           <div
                             key={slot}

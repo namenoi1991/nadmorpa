@@ -85,7 +85,7 @@ export const PatientBar: React.FC<PatientBarProps> = ({
   return (
     <section
       aria-label={t.selectPatientLabel}
-      className="px-4 sm:px-5 py-3.5 border-b border-[#1ABC9C]/15 bg-[#FDFBF7] shrink-0 relative"
+      className="px-4 sm:px-5 py-3.5 border-b-2 border-[#B2D1C9] bg-white shadow-[0_2px_10px_-4px_rgba(14,98,81,0.12)] shrink-0 relative z-20"
     >
       {/* Top Row: Active Patient Chip + Hamburger 3-Line Menu */}
       <div className="flex items-center justify-between gap-2">
@@ -98,7 +98,7 @@ export const PatientBar: React.FC<PatientBarProps> = ({
                 className={`px-3 py-1.5 text-xs font-semibold rounded-2xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer font-heading ${
                   selectedPatientId === 'all'
                     ? 'bg-[#008080] text-white border-[#008080] shadow-xs'
-                    : 'bg-white text-[#636E72] border-[#A3E4D7]/70 hover:border-[#1ABC9C] hover:text-[#008080]'
+                    : 'bg-[#F1F7F5] text-[#455459] border-[#A7CFC6] hover:border-[#1ABC9C] hover:text-[#008080]'
                 }`}
               >
                 {t.allPatients} ({patients.length})
@@ -114,7 +114,7 @@ export const PatientBar: React.FC<PatientBarProps> = ({
                     className={`px-3 py-1.5 text-xs font-semibold rounded-2xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer font-heading ${
                       active
                         ? 'bg-[#1ABC9C] text-white border-[#1ABC9C] shadow-xs'
-                        : 'bg-white text-[#2D3436] border-[#A3E4D7]/70 hover:border-[#1ABC9C] hover:text-[#008080]'
+                        : 'bg-[#F1F7F5] text-[#2D3436] border-[#A7CFC6] hover:border-[#1ABC9C] hover:text-[#008080]'
                     }`}
                   >
                     {formatPatientShortName(patient)}
@@ -138,20 +138,20 @@ export const PatientBar: React.FC<PatientBarProps> = ({
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label="เมนูตัวเลือกผู้ป่วย"
             aria-expanded={menuOpen}
-            className={`w-9 h-9 rounded-2xl border inline-flex items-center justify-center transition-colors cursor-pointer ${
-              menuOpen
-                ? 'bg-[#1ABC9C] text-white border-[#1ABC9C]'
-                : 'bg-white text-[#008080] border-[#A3E4D7] hover:bg-[#E8F8F5]'
-            }`}
+                className={`w-9 h-9 rounded-2xl border-[1.5px] inline-flex items-center justify-center transition-colors cursor-pointer ${
+                  menuOpen
+                    ? 'bg-[#1ABC9C] text-white border-[#1ABC9C]'
+                    : 'bg-[#F1F7F5] text-[#008080] border-[#8EC6BA] hover:bg-[#DDF0EB]'
+                }`}
           >
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
           {menuOpen && (
-            <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl border border-[#A3E4D7]/80 shadow-xl z-40 p-2 space-y-1">
+            <div className="absolute right-0 mt-2 w-72 bg-white rounded-2xl border-[1.5px] border-[#9AD0C4] shadow-2xl z-40 p-2 space-y-1">
               {/* Selected patient brief info */}
               {selectedPatient && (
-                <div className="px-3 py-2 rounded-xl bg-[#FDFBF7] border border-[#1ABC9C]/10 mb-1">
+                <div className="px-3 py-2 rounded-xl bg-[#EEF5F3] border border-[#C2DCD5] mb-1">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-heading text-xs font-bold text-[#2D3436] truncate">
                       {formatPatientShortName(selectedPatient)}

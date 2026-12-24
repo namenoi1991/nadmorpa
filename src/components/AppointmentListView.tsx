@@ -106,15 +106,15 @@ const AppointmentListRow: React.FC<AppointmentListRowProps> = ({
   const leftAccent =
     appt.status === 'pending'
       ? countdown.tone === 'today' || countdown.tone === 'past'
-        ? 'border-l-4 border-l-[#FF6B6B]'
-        : 'border-l-4 border-l-[#1ABC9C]'
+        ? 'border-l-[5px] border-l-[#FF6B6B]'
+        : 'border-l-[5px] border-l-[#1ABC9C]'
       : appt.status === 'postponed'
-        ? 'border-l-4 border-l-amber-400'
-        : 'border-l-4 border-l-slate-300';
+        ? 'border-l-[5px] border-l-amber-400'
+        : 'border-l-[5px] border-l-slate-400';
 
   return (
     <article
-      className={`min-w-0 cozy-card ${leftAccent} px-4 sm:px-5 py-4 bg-white grid grid-cols-1 @2xl:grid-cols-[136px_minmax(0,1fr)_196px] gap-3.5 @2xl:gap-5 items-start @2xl:items-center transition-all hover:shadow-md`}
+      className={`min-w-0 cozy-card ${leftAccent} px-4 sm:px-5 py-4 bg-white grid grid-cols-1 @2xl:grid-cols-[136px_minmax(0,1fr)_196px] gap-3.5 @2xl:gap-5 items-start @2xl:items-center transition-all hover:shadow-lg`}
     >
       {/* Column 1: Date, Time & Countdown Delta */}
       <button
@@ -192,7 +192,7 @@ const AppointmentListRow: React.FC<AppointmentListRowProps> = ({
 
         {/* Compact Prep / Location Note */}
         {hasPrep && (
-          <div className="mt-2 text-xs bg-[#FDFBF7] border border-[#1ABC9C]/15 px-3 py-2 rounded-xl text-[#636E72] leading-relaxed space-y-0.5">
+          <div className="mt-2 text-xs bg-[#F1F7F5] border border-[#C2DCD5] px-3 py-2 rounded-xl text-[#455459] leading-relaxed space-y-0.5">
             {shownClinicLocation.trim() && (
               <div>
                 <strong className="text-[#111827]">{t.clinicLocationLabel}:</strong>{' '}
@@ -249,13 +249,13 @@ const AppointmentListRow: React.FC<AppointmentListRowProps> = ({
       </div>
 
       {/* Column 3: Tactile Status Selector & Inviting Action Buttons */}
-      <div className="min-w-0 flex flex-col gap-2 items-stretch pt-3 @2xl:pt-0 border-t border-[#E8F8F5] @2xl:border-t-0">
+      <div className="min-w-0 flex flex-col gap-2 items-stretch pt-3 @2xl:pt-0 border-t border-[#CBE0DB] @2xl:border-t-0">
         <select
           aria-label={`${t.statusLabel} ${appt.department}`}
           value={appt.status}
           onClick={(e) => e.stopPropagation()}
           onChange={(e) => onQuickStatusChange(appt, e.target.value as AppointmentStatus)}
-          className="w-full px-3 py-2 text-xs font-semibold text-[#008080] bg-[#FDFBF7] border border-[#A3E4D7] hover:border-[#1ABC9C] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1ABC9C] cursor-pointer"
+          className="w-full px-3 py-2 text-xs font-semibold text-[#008080] bg-[#F1F7F5] border border-[#8FC7BB] hover:border-[#1ABC9C] rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1ABC9C] cursor-pointer"
         >
           <option value="pending">{getStatusLabel('pending')}</option>
           <option value="completed">{getStatusLabel('completed')}</option>
@@ -370,12 +370,12 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
       : STATUS_KEYS.filter((key) => key === statusFilter);
 
   return (
-    <div className="flex-1 flex flex-col bg-[#FDFBF7] min-h-0 lg:overflow-hidden">
+    <div className="flex-1 flex flex-col bg-[#E5F0ED] min-h-0 lg:overflow-hidden">
       {/* Clean Filter Bar (no squished search input or clipped tabs on mobile!) */}
-      <div className="px-4 sm:px-7 py-3.5 border-b border-[#1ABC9C]/15 bg-white space-y-2.5 shrink-0">
+      <div className="px-4 sm:px-7 py-3.5 border-b-2 border-[#B2D1C9] bg-white shadow-[0_2px_10px_-4px_rgba(14,98,81,0.12)] space-y-2.5 shrink-0">
         {/* Row 1: Full-width Equal Status Segmented Pills */}
         <div
-          className="grid grid-cols-4 gap-1 p-1 bg-[#E8F8F5]/80 rounded-2xl w-full"
+          className="grid grid-cols-4 gap-1 p-1 bg-[#DCEBE7] border border-[#A7CFC6] rounded-2xl w-full"
           role="tablist"
           aria-label={t.statusLabel}
         >
@@ -397,8 +397,8 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
                 onClick={() => setStatusFilter(tab.id)}
                 className={`px-1.5 py-1.5 text-[11px] sm:text-xs font-heading font-semibold rounded-xl transition-all whitespace-nowrap tabular-nums cursor-pointer ${
                   active
-                    ? 'bg-white text-[#008080] shadow-xs'
-                    : 'text-[#636E72] hover:text-[#008080]'
+                    ? 'bg-white text-[#008080] border border-[#8FC7BB] shadow-xs'
+                    : 'text-[#4D6166] hover:text-[#008080] border border-transparent'
                 }`}
               >
                 {tab.label} ({tab.count})
@@ -416,7 +416,7 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="ค้นหาโรงพยาบาล แผนก ชื่อหมอ..."
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-[#FDFBF7] border border-[#A3E4D7] rounded-2xl text-[#2D3436] placeholder:text-[#636E72]/70 focus:outline-none focus:ring-2 focus:ring-[#1ABC9C] focus:bg-white"
+              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-[#F4F8F7] border border-[#9ECBC0] rounded-2xl text-[#2D3436] placeholder:text-[#57656A]/75 focus:outline-none focus:ring-2 focus:ring-[#1ABC9C] focus:bg-white"
             />
           </div>
 
@@ -425,7 +425,7 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
               aria-label={t.companionLabel}
               value={companionFilter}
               onChange={(e) => onCompanionFilterChange(e.target.value as CompanionFilter)}
-              className="w-full sm:w-auto px-3 py-2 text-xs font-medium text-[#2D3436] bg-[#FDFBF7] border border-[#A3E4D7] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#1ABC9C] cursor-pointer"
+              className="w-full sm:w-auto px-3 py-2 text-xs font-medium text-[#2D3436] bg-[#F4F8F7] border border-[#9ECBC0] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#1ABC9C] cursor-pointer"
             >
               <option value="all">ผู้ดูแล: ทั้งหมด</option>
               {availableCaregivers.map((cg) => (
@@ -445,7 +445,7 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
                 onChange={(e) => {
                   if (e.target.value) onReferenceDateChange(e.target.value);
                 }}
-                className="w-full sm:w-auto px-2.5 py-2 text-xs font-mono tabular-nums text-[#2D3436] bg-[#FDFBF7] border border-[#A3E4D7] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#1ABC9C]"
+                className="w-full sm:w-auto px-2.5 py-2 text-xs font-mono tabular-nums text-[#2D3436] bg-[#F4F8F7] border border-[#9ECBC0] rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#1ABC9C]"
               />
               {!isToday && (
                 <button
@@ -463,9 +463,9 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
       </div>
 
       {/* Scrollable Schedule Stream */}
-      <div className="@container flex-1 lg:overflow-y-auto overflow-x-hidden px-4 sm:px-7 py-5 space-y-5 bg-[#FDFBF7]">
+      <div className="@container flex-1 lg:overflow-y-auto overflow-x-hidden px-4 sm:px-7 py-5 space-y-5 bg-[#E5F0ED]">
         {filtered.length === 0 ? (
-          <div className="border border-[#E5E7EB] rounded-lg p-10 text-center bg-[#F4F6F8]/40">
+          <div className="border-[1.5px] border-dashed border-[#9ECBC0] rounded-2xl p-10 text-center bg-white shadow-xs">
             <p className="text-base font-bold text-[#111827]">
               {appointments.length === 0 ? t.noUpcomingTitle : t.filteredEmptyTitle}
             </p>
@@ -502,9 +502,9 @@ export const AppointmentListView: React.FC<AppointmentListViewProps> = ({
 
             return (
               <div key={sectionKey} className="space-y-3">
-                <div className="font-mono text-xs font-semibold tracking-wider text-[#6B7280] flex items-center gap-2">
+                <div className="font-heading text-xs font-bold tracking-wider text-[#0E6251] flex items-center gap-2 px-1">
                   <span>{getStatusLabel(sectionKey)}</span>
-                  <span className="tabular-nums text-[#9CA3AF]">[{rows.length}]</span>
+                  <span className="font-mono tabular-nums bg-white border border-[#B2D1C9] text-[#008080] px-2 py-0.5 rounded-full text-[11px]">{rows.length}</span>
                 </div>
 
                 <div className="space-y-3">

@@ -447,7 +447,7 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
       aria-modal="true"
       aria-label={t.managerTitle}
     >
-      <div className="bg-[#FDFBF7] border border-[#A3E4D7]/60 rounded-[24px] w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-[#E5F0ED] border-[1.5px] border-[#9AD0C4] rounded-[24px] w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
         {/* Clean Header */}
         <div className="px-5 py-4 bg-white border-b border-[#1ABC9C]/15 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -477,7 +477,7 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
               type="button"
               onClick={onClose}
               aria-label={t.closeBtn}
-              className="p-2 text-[#636E72] hover:text-[#2D3436] hover:bg-[#FDFBF7] rounded-xl transition-colors cursor-pointer"
+              className="p-2 text-[#57656A] hover:text-[#2D3436] hover:bg-[#EEF5F3] rounded-xl transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -670,7 +670,7 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
                             [patient.id]: !isDetailsExpanded,
                           }))
                         }
-                        className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[#FDFBF7] hover:bg-[#E8F8F5]/70 border border-[#A3E4D7]/45 text-xs font-semibold text-[#008080] transition-colors cursor-pointer"
+                        className="w-full flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-[#EEF5F3] hover:bg-[#DFEFEC] border border-[#B2D1C9] text-xs font-semibold text-[#008080] transition-colors cursor-pointer"
                       >
                         <span className="font-heading">
                           ตั้งค่าเพิ่มเติม (ชื่อเล่น · ภาษาอื่น · รพ. · ผู้ดูแล)

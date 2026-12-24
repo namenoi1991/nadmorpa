@@ -51,9 +51,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   ];
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-[#2D3436] flex flex-col">
+    <div className="min-h-screen bg-[#E5F0ED] text-[#2D3436] flex flex-col">
       {/* Option 1 Pure White Header Bar with Seamless Mint House-Heart Wordmark */}
-      <header className="w-full bg-white text-[#2D3436] border-b border-[#A3E4D7]/55 shadow-[0_4px_18px_-8px_rgba(0,128,128,0.16)]">
+      <header className="w-full bg-white text-[#2D3436] border-b-2 border-[#9AD0C4] shadow-[0_3px_14px_-4px_rgba(14,98,81,0.18)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <BrandWordmark
             variant="dark"
@@ -62,7 +62,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           />
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="bg-[#FDFBF7] text-[#2D3436] rounded-xl">
+            <div className="bg-[#EEF5F3] border border-[#B2D1C9] text-[#2D3436] rounded-xl">
               <LanguageSwitcher variant="dropdown" />
             </div>
             <button
@@ -82,7 +82,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
           {/* Left Hero Column: Editorial Banner + Headline (NO duplicate logo!) */}
           <div className="lg:col-span-7 space-y-6">
             {/* Redesigned Hero Banner Card */}
-            <div className="cozy-card overflow-hidden rounded-[24px] bg-gradient-to-br from-[#FDFBF7] via-[#F2FBF8] to-[#E8F8F5] border border-[#A3E4D7]/50">
+            <div className="cozy-card overflow-hidden rounded-[24px] bg-gradient-to-br from-white via-[#F1F9F7] to-[#DCF0EB]">
               <div className="grid grid-cols-1 sm:grid-cols-12 items-center">
                 <div className="sm:col-span-7 p-6 sm:p-7 space-y-3">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FFF0F0] text-[#FF6B6B] text-xs font-medium">

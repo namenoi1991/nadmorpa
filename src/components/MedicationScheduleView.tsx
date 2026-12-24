@@ -386,7 +386,7 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
       )}
 
       {medications.length === 0 ? (
-        <section className="bg-white border border-slate-200 rounded-xl p-10 text-center space-y-4">
+        <section className="cozy-card p-10 text-center space-y-4">
           <div className="w-12 h-12 rounded-xl bg-teal-50 border border-teal-200 text-teal-700 inline-flex items-center justify-center mx-auto">
             <Pill className="w-6 h-6" />
           </div>
@@ -411,14 +411,14 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
             className="cozy-card overflow-hidden"
           >
             {/* Clean Equal-Width 4-Period Segmented Control (zero clipping on mobile!) */}
-            <div className="px-4 sm:px-5 py-4 border-b border-[#1ABC9C]/15 space-y-3">
+            <div className="px-4 sm:px-5 py-4 border-b-2 border-[#B2D1C9] space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="font-heading text-base font-bold text-[#008080]">
                   {mt.scheduleSectionTitle}
                 </h2>
               </div>
 
-              <div className="grid grid-cols-4 gap-1 p-1 bg-[#E8F8F5]/80 rounded-2xl w-full">
+              <div className="grid grid-cols-4 gap-1 p-1 bg-[#DCEBE7] border border-[#A7CFC6] rounded-2xl w-full">
                 {scheduleTabs.map((tab) => {
                   const active = scheduleMode === tab.id;
                   return (
@@ -428,8 +428,8 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
                       onClick={() => setScheduleMode(tab.id)}
                       className={`px-2 py-2 text-xs font-heading font-semibold rounded-xl transition-all whitespace-nowrap cursor-pointer ${
                         active
-                          ? 'bg-white text-[#008080] shadow-xs'
-                          : 'text-[#636E72] hover:text-[#008080]'
+                          ? 'bg-white text-[#008080] border border-[#8FC7BB] shadow-xs'
+                          : 'text-[#4D6166] hover:text-[#008080] border border-transparent'
                       }`}
                     >
                       {tab.label}
@@ -442,7 +442,7 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
             {/* VIEW 1: DAILY CHECKLIST (1 DAY) */}
             {scheduleMode === 'day' && (
               <div className="p-4 sm:p-5 space-y-4">
-                <div className="flex items-center justify-between gap-3 bg-[#FDFBF7] border border-[#1ABC9C]/15 rounded-2xl px-4 py-3">
+                <div className="flex items-center justify-between gap-3 bg-[#E8F3F0] border border-[#A7CFC6] rounded-2xl px-4 py-3">
                   <div className="min-w-0">
                     <h3 className="font-heading text-sm sm:text-base font-bold text-[#2D3436] truncate">
                       {formatThaiDateFull(selectedDate, lang)}
@@ -509,19 +509,19 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
                       return (
                         <div
                           key={slot}
-                          className="border border-slate-200 rounded-xl overflow-hidden bg-slate-50/40"
+                          className="border-[1.5px] border-[#B2D1C9] rounded-2xl overflow-hidden bg-white shadow-xs"
                         >
-                          <div className="px-4 py-2.5 border-b border-slate-200 bg-white flex items-center justify-between gap-2">
-                            <span className="inline-flex items-center gap-2 text-sm font-bold text-slate-900">
+                          <div className="px-4 py-2.5 border-b border-[#B2D1C9] bg-[#E8F3F0] flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-2 text-sm font-bold text-[#0E6251]">
                               {SLOT_ICONS[slot]}
                               <span>{getTimeSlotLabel(slot, lang)}</span>
                             </span>
-                            <span className="text-xs font-mono text-slate-500 tabular-nums">
+                            <span className="text-xs font-mono font-semibold text-[#008080] bg-white border border-[#B2D1C9] px-2 py-0.5 rounded-full tabular-nums">
                               {items.filter((i) => i.taken).length}/{items.length}
                             </span>
                           </div>
 
-                          <div className="divide-y divide-slate-200/80">
+                          <div className="divide-y divide-[#CFE2DD]">
                             {items.map(({ med, taken, doseKey }) => {
                               const patient = patientMap[med.patientId];
                               const isBusy =
@@ -950,10 +950,10 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
 
                 {/* Annual Per-Medication 12-Month Timeline Matrix */}
                 {activeMedications.length > 0 && (
-                  <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                  <div className="overflow-x-auto border-[1.5px] border-[#B2D1C9] rounded-2xl">
                     <table className="w-full text-left border-collapse min-w-[680px]">
                       <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-600">
+                        <tr className="bg-[#E8F3F0] border-b border-[#B2D1C9] text-[11px] font-semibold text-[#0E6251]">
                           <th className="py-2.5 px-3 w-48">{mt.nameLabel}</th>
                           {monthNamesShort.map((mName, idx) => (
                             <th key={idx} className="py-2.5 px-1 text-center">
@@ -1046,7 +1046,7 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
                         );
                         setScheduleMode('month');
                       }}
-                      className="bg-white border border-slate-200 hover:border-teal-600 rounded-xl p-4 text-left space-y-2 transition-colors cursor-pointer"
+                      className="bg-white border-[1.5px] border-[#B2D1C9] hover:border-[#1ABC9C] shadow-xs rounded-2xl p-4 text-left space-y-2 transition-colors cursor-pointer"
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <h4 className="text-sm font-bold text-slate-900">
@@ -1103,10 +1103,10 @@ export const MedicationScheduleView: React.FC<MedicationScheduleViewProps> = ({
           {/* Patient Medication Inventory & Supply vs Next-Appointment Cards */}
           <section aria-label={mt.inventoryTitle} className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-baseline gap-2.5">
-                <h2 className="text-base font-bold text-slate-900">{mt.inventoryTitle}</h2>
-                <span className="text-xs font-mono text-slate-500 tabular-nums">
-                  ({visibleMedications.length})
+              <div className="flex items-baseline gap-2.5 px-1">
+                <h2 className="font-heading text-base font-bold text-[#0E6251]">{mt.inventoryTitle}</h2>
+                <span className="text-xs font-mono font-semibold text-[#008080] bg-white border border-[#B2D1C9] px-2 py-0.5 rounded-full tabular-nums">
+                  {visibleMedications.length}
                 </span>
               </div>
 
