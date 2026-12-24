@@ -447,7 +447,7 @@ export const PatientManagerModal: React.FC<PatientManagerModalProps> = ({
       aria-modal="true"
       aria-label={t.managerTitle}
     >
-      <div className="bg-[#E5F0ED] border-[1.5px] border-[#9AD0C4] rounded-[24px] w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
+      <div className="bg-[#D4E5E0] border-[1.5px] border-[#9AD0C4] rounded-[24px] w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
         {/* Clean Header */}
         <div className="px-5 py-4 bg-white border-b border-[#1ABC9C]/15 flex items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">

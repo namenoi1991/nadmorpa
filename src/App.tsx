@@ -1267,7 +1267,7 @@ function MedicalBookApp() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen bg-[#E5F0ED] flex items-center justify-center">
+      <div className="min-h-screen bg-[#D4E5E0] flex items-center justify-center">
         <div className="cozy-card px-6 py-4 flex items-center gap-3 text-sm text-[#008080] font-heading">
           <Loader2 className="w-5 h-5 animate-spin text-[#1ABC9C]" />
           <span>{t.loadingApp}</span>
@@ -1287,7 +1287,7 @@ function MedicalBookApp() {
 
   if (!profileReady || joiningFromLink || (!initialLoadDone && waitingForInitialProfiles)) {
     return (
-      <div className="min-h-screen bg-[#E5F0ED] flex items-center justify-center">
+      <div className="min-h-screen bg-[#D4E5E0] flex items-center justify-center">
         <div className="cozy-card px-6 py-4 flex items-center gap-3 text-sm text-[#008080] font-heading">
           <Loader2 className="w-5 h-5 animate-spin text-[#1ABC9C]" />
           <span>
@@ -1312,7 +1312,7 @@ function MedicalBookApp() {
 
   return (
     <>
-      <div className="min-h-screen lg:h-screen bg-[#E5F0ED] text-[#2D3436] flex flex-col lg:flex-row lg:overflow-hidden">
+      <div className="min-h-screen lg:h-screen bg-[#D4E5E0] text-[#2D3436] flex flex-col lg:flex-row lg:overflow-hidden">
       {/* Desktop Left Cozy Fresh-Mint to Deep-Teal Gradient Sidebar (lg+) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 bg-[linear-gradient(168deg,#53E6C8_0%,#1ABC9C_32%,#0C847E_68%,#054A54_100%)] text-white shrink-0 shadow-[6px_0_28px_-8px_rgba(5,74,84,0.42)] z-30 relative overflow-hidden">
         {/* Soft luminous ambient glow for unmistakable mint-to-teal gradient depth */}
@@ -1456,7 +1456,7 @@ function MedicalBookApp() {
 
       {/* Main Workspace */}
       {patients.length === 0 ? (
-        <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 pb-24 lg:pb-10 overflow-y-auto bg-[#E5F0ED]">
+        <main className="flex-1 flex items-center justify-center px-4 sm:px-6 py-10 pb-24 lg:pb-10 overflow-y-auto bg-[#D4E5E0]">
           <section
             aria-label={t.welcomeTitle}
             className="cozy-card p-8 sm:p-10 max-w-2xl w-full text-center space-y-6 rounded-[24px]"
@@ -1510,9 +1510,9 @@ function MedicalBookApp() {
           </section>
         </main>
       ) : viewMode === 'list' ? (
-        <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[380px_1fr] xl:grid-cols-[420px_1fr] lg:overflow-hidden pb-24 lg:pb-0 bg-[#E5F0ED]">
+        <main className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[380px_1fr] xl:grid-cols-[420px_1fr] lg:overflow-hidden pb-24 lg:pb-0 bg-[#D4E5E0]">
           {/* Home View: Patient Bar + Next Appointment Hero + Appointment List */}
-          <aside className="bg-[#E5F0ED] lg:border-r-2 border-b-2 lg:border-b-0 border-[#B2D1C9] flex flex-col min-h-0 lg:overflow-hidden">
+          <aside className="bg-[#D4E5E0] lg:border-r-2 border-b-2 lg:border-b-0 border-[#B2D1C9] flex flex-col min-h-0 lg:overflow-hidden">
             <PatientBar
               patients={patients}
               selectedPatientId={selectedPatientId}
@@ -1548,7 +1548,7 @@ function MedicalBookApp() {
           </aside>
 
           {/* Right Main Content Pane */}
-          <section className="flex flex-col min-w-0 min-h-0 bg-[#E5F0ED] lg:overflow-hidden">
+          <section className="flex flex-col min-w-0 min-h-0 bg-[#D4E5E0] lg:overflow-hidden">
             <AppointmentListView
               appointments={filteredAppointments}
               patientMap={patientMap}
@@ -1573,7 +1573,7 @@ function MedicalBookApp() {
           </section>
         </main>
       ) : (
-        <main className="flex-1 min-h-0 flex flex-col lg:overflow-hidden pb-24 lg:pb-0 bg-[#E5F0ED]">
+        <main className="flex-1 min-h-0 flex flex-col lg:overflow-hidden pb-24 lg:pb-0 bg-[#D4E5E0]">
           {/* Dedicated View (Month / Year / Medications): NO Upcoming Appointment Hero! */}
           <PatientBar
             patients={patients}
@@ -1587,7 +1587,7 @@ function MedicalBookApp() {
             onNotify={showToast}
           />
 
-          <section className="flex-1 min-h-0 lg:overflow-y-auto px-4 sm:px-7 py-5 bg-[#E5F0ED]">
+          <section className="flex-1 min-h-0 lg:overflow-y-auto px-4 sm:px-7 py-5 bg-[#D4E5E0]">
             {viewMode === 'month' ? (
               <MonthCalendarView
                 year={calendarYear}

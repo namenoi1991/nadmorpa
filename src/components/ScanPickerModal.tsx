@@ -35,7 +35,7 @@ export const ScanPickerModal: React.FC<ScanPickerModalProps> = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full sm:max-w-md bg-[#E5F0ED] rounded-t-[28px] sm:rounded-[28px] p-6 pb-8 sm:pb-6 shadow-2xl border-[1.5px] border-[#9AD0C4] space-y-5"
+        className="w-full sm:max-w-md bg-[#D4E5E0] rounded-t-[28px] sm:rounded-[28px] p-6 pb-8 sm:pb-6 shadow-2xl border-[1.5px] border-[#9AD0C4] space-y-5"
       >
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
