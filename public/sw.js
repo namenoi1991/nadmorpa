@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nadmorpa-shell-v16';
+const CACHE_NAME = 'nadmorpa-shell-v17';
 const APP_SHELL_ASSETS = [
   '/',
   '/manifest.json',

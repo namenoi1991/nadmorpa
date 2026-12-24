@@ -1313,14 +1313,23 @@ function MedicalBookApp() {
   return (
     <>
       <div className="min-h-screen lg:h-screen bg-[#E5F0ED] text-[#2D3436] flex flex-col lg:flex-row lg:overflow-hidden">
-      {/* Desktop Left Cozy Mint-to-Teal Gradient Sidebar (lg+) */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 bg-gradient-to-b from-[#28CFAF] via-[#1ABC9C] to-[#0B7A75] text-white shrink-0 shadow-[4px_0_24px_-8px_rgba(11,122,117,0.35)] z-30">
+      {/* Desktop Left Cozy Aqua-Mint to Deep Ocean-Teal Gradient Sidebar (lg+) */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-60 xl:w-64 bg-[linear-gradient(168deg,#4CE2C5_0%,#1ABC9C_30%,#0B7E7E_65%,#044454_100%)] text-white shrink-0 shadow-[6px_0_28px_-8px_rgba(4,68,84,0.42)] z-30 relative overflow-hidden">
+        {/* Soft luminous ambient glow at top for unmistakable gradient depth */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-16 -left-16 w-56 h-56 rounded-full bg-[#A8FDE7]/40 blur-2xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-20 -right-12 w-56 h-56 rounded-full bg-[#022C38]/45 blur-2xl"
+        />
         {/* Horizontal In-App Brand Wordmark (clicking goes Home) */}
         <button
           type="button"
           onClick={handleGoHome}
           title="กลับหน้าแรก"
-          className="px-5 pt-6 pb-5 flex items-center text-left hover:bg-white/12 transition-colors cursor-pointer"
+          className="relative z-10 px-5 pt-6 pb-5 flex items-center text-left hover:bg-white/12 transition-colors cursor-pointer"
         >
           <BrandWordmark
             variant="light"
@@ -1331,7 +1340,7 @@ function MedicalBookApp() {
         </button>
 
         {/* Primary Coral CTA — opens choice to scan Appointment OR Medication */}
-        <div className="px-4 pb-4">
+        <div className="relative z-10 px-4 pb-4">
           <button
             type="button"
             onClick={() => setScanPickerOpen(true)}
@@ -1343,7 +1352,7 @@ function MedicalBookApp() {
         </div>
 
         {/* Navigation Menu */}
-        <nav className="flex-1 px-3 space-y-1 overflow-y-auto" aria-label={t.viewList}>
+        <nav className="relative z-10 flex-1 px-3 space-y-1 overflow-y-auto" aria-label={t.viewList}>
           {navItems.map((item) => {
             const active = viewMode === item.id;
             const Icon = item.icon;
@@ -1386,7 +1395,7 @@ function MedicalBookApp() {
         </nav>
 
         {/* Sidebar Footer: Language + User Summary */}
-        <div className="p-4 mt-auto border-t border-white/20 space-y-3 bg-black/10 backdrop-blur-[1px]">
+        <div className="relative z-10 p-4 mt-auto border-t border-white/20 space-y-3 bg-[#022C38]/25 backdrop-blur-[2px]">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-white/85 truncate font-medium">
               {patients.length} {t.patientCountSuffix} · {allAppointments.length} {t.appointmentsShort}
