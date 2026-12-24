@@ -78,7 +78,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
               type="button"
               onClick={handleSignIn}
               disabled={loading}
-              className="font-display px-4 py-2 text-xs sm:text-sm font-semibold text-[#008080] bg-white hover:bg-[#E8F8F5] disabled:opacity-60 rounded-2xl shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex font-display px-4 py-2 text-xs sm:text-sm font-semibold text-[#008080] bg-white hover:bg-[#E8F8F5] disabled:opacity-60 rounded-2xl shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               {loading ? t.loginSigningIn : t.loginButton}
             </button>
