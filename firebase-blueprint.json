@@ -1,0 +1,685 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown inside shared patient profiles",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of profile creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["uid", "displayName", "createdAt", "updatedAt"]
+    },
+    "UserPatientSetting": {
+      "title": "UserPatientSetting",
+      "description": "Per-user link and personal nickname for a patient profile (isolated per user account).",
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "description": "Patient profile document ID",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "nickname": {
+          "type": "string",
+          "description": "Personal nickname used by this user for the patient (e.g. พ่อ, ป๊า, คุณตา)",
+          "maxLength": 60
+        },
+        "isOwner": {
+          "type": "boolean",
+          "description": "Convenience display flag indicating whether this user created the patient profile"
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when user added or joined this patient"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last nickname update"
+        }
+      },
+      "required": ["patientId", "nickname", "isOwner", "joinedAt", "updatedAt"]
+    },
+    "PatientProfile": {
+      "title": "PatientProfile",
+      "description": "Central patient profile owned by ownerUid and shareable via shareCode.",
+      "type": "object",
+      "properties": {
+        "fullName": {
+          "type": "string",
+          "description": "Patient real full name",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "altNames": {
+          "type": "array",
+          "description": "Alternative names / aliases in other languages (e.g. passport English, Japanese, Chinese; max 10 items)",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "maxItems": 10
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional patient notes such as HN or regular hospital",
+          "maxLength": 300
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the patient profile owner (immutable)",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "shareCode": {
+          "type": "string",
+          "description": "Uppercase alphanumeric share code for inviting family members",
+          "pattern": "^[A-Z0-9]{6,12}$",
+          "maxLength": 12
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["fullName", "notes", "ownerUid", "shareCode", "createdAt", "updatedAt"]
+    },
+    "PatientInvite": {
+      "title": "PatientInvite",
+      "description": "Exact-match lookup record mapping a shareCode to a patientId.",
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "description": "Target patient profile ID",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Patient full name preview",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "UID of the patient profile owner",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        }
+      },
+      "required": ["patientId", "fullName", "ownerUid", "createdAt"]
+    },
+    "PatientMember": {
+      "title": "PatientMember",
+      "description": "Membership record granting access to a patient profile and its appointments.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Member Firebase Auth UID",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Member display name",
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "description": "Role inside this patient profile",
+          "enum": ["owner", "member"]
+        },
+        "shareCode": {
+          "type": "string",
+          "description": "Share code used to join (for non-owner members)",
+          "pattern": "^[A-Z0-9]{6,12}$",
+          "maxLength": 12
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of joining"
+        }
+      },
+      "required": ["uid", "displayName", "role", "joinedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Hospital appointment record belonging to a patient profile.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Appointment date in Christian Era YYYY-MM-DD",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "time": {
+          "type": "string",
+          "description": "Appointment time in 24-hour HH:mm format",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "maxLength": 5
+        },
+        "hospital": {
+          "type": "string",
+          "description": "Hospital name",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "department": {
+          "type": "string",
+          "description": "Clinic or department name",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "patientHN": {
+          "type": "string",
+          "description": "Patient Hospital Number (HN) specific to this hospital/clinic",
+          "maxLength": 60
+        },
+        "clinicLocation": {
+          "type": "string",
+          "description": "Building, floor, clinic counter, or screening point inside the hospital",
+          "maxLength": 150
+        },
+        "departmentPhone": {
+          "type": "string",
+          "description": "Contact or rescheduling phone number for the hospital or department",
+          "maxLength": 40
+        },
+        "doctorName": {
+          "type": "string",
+          "description": "Attending physician name",
+          "maxLength": 120
+        },
+        "instructions": {
+          "type": "string",
+          "description": "Pre-appointment preparation instructions",
+          "maxLength": 1000
+        },
+        "notes": {
+          "type": "string",
+          "description": "Additional family notes",
+          "maxLength": 1000
+        },
+        "companions": {
+          "type": "array",
+          "description": "Assigned caregivers taking the patient (max 5 custom caregiver IDs or legacy IDs)",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_\\-]+$",
+            "maxLength": 64
+          },
+          "maxItems": 5
+        },
+        "status": {
+          "type": "string",
+          "description": "Appointment status (pending=รอนัด, completed=ไปแล้ว, postponed=เลื่อนนัด)",
+          "enum": ["pending", "completed", "postponed"]
+        },
+        "hasSlipImage": {
+          "type": "boolean",
+          "description": "Whether a compressed slip photo exists in the slips subcollection"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the member who created the appointment",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "date",
+        "time",
+        "hospital",
+        "department",
+        "doctorName",
+        "instructions",
+        "notes",
+        "companions",
+        "status",
+        "hasSlipImage",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppointmentSlip": {
+      "title": "AppointmentSlip",
+      "description": "Compressed appointment slip image stored separately to keep list queries compact.",
+      "type": "object",
+      "properties": {
+        "dataUrl": {
+          "type": "string",
+          "description": "Compressed JPEG/PNG/WebP data URL (max 400,000 chars)",
+          "maxLength": 400000
+        },
+        "mimeType": {
+          "type": "string",
+          "description": "Image MIME type",
+          "enum": ["image/jpeg", "image/png", "image/webp"]
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "description": "Approximate byte size of the encoded data URL"
+        },
+        "uploadedBy": {
+          "type": "string",
+          "description": "UID of the uploader",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of upload"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["dataUrl", "mimeType", "sizeBytes", "uploadedBy", "createdAt", "updatedAt"]
+    },
+    "PatientHospitalRecord": {
+      "title": "PatientHospitalRecord",
+      "description": "Hospital/clinic history and hospital-specific HN belonging to a patient profile.",
+      "type": "object",
+      "properties": {
+        "hospital": {
+          "type": "string",
+          "description": "Hospital or clinic name",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "hn": {
+          "type": "string",
+          "description": "Patient Hospital Number (HN) at this specific hospital or clinic",
+          "maxLength": 60
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the member who last updated this hospital record",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["hospital", "hn", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "Medication": {
+      "title": "Medication",
+      "description": "Medication record belonging to a patient profile, including dosage schedule, total supply, expiry date, and AI 4-section summary.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Medication name and strength",
+          "minLength": 1,
+          "maxLength": 150
+        },
+        "type": {
+          "type": "string",
+          "description": "Medication form category",
+          "enum": ["tablet", "liquid", "drops", "topical", "injection", "other"]
+        },
+        "usageMode": {
+          "type": "string",
+          "description": "Medication usage mode: continuous (tracks run-out date) or as_needed (PRN / until recovered, no run-out calculation)",
+          "enum": ["continuous", "as_needed"]
+        },
+        "doseAmount": {
+          "type": "number",
+          "description": "Dosage quantity per single administration (e.g. 1, 0.5, 5)"
+        },
+        "doseUnit": {
+          "type": "string",
+          "description": "Unit for each dose and total quantity (e.g. เม็ด, มล., หยด, ยูนิต)",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "timesOfDay": {
+          "type": "array",
+          "description": "Scheduled daily time slots (morning, noon, evening, bedtime; 1 to 4 items)",
+          "enum": ["morning", "noon", "evening", "bedtime"]
+        },
+        "mealTiming": {
+          "type": "string",
+          "description": "Meal relationship timing",
+          "enum": ["before_meal", "after_meal", "with_meal", "anytime", "bedtime"]
+        },
+        "frequencyDays": {
+          "type": "integer",
+          "description": "Interval in days between dosing days (1 = daily, 7 = weekly)"
+        },
+        "totalQuantity": {
+          "type": "number",
+          "description": "Total quantity dispensed in the same unit as doseUnit"
+        },
+        "startDate": {
+          "type": "string",
+          "description": "Start date in YYYY-MM-DD format",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "expiryDate": {
+          "type": "string",
+          "description": "Optional expiry date in YYYY-MM-DD format or empty string",
+          "maxLength": 10
+        },
+        "linkedAppointmentId": {
+          "type": "string",
+          "description": "Optional appointment document ID where this medication was prescribed",
+          "maxLength": 128
+        },
+        "instructions": {
+          "type": "string",
+          "description": "Additional label instructions or notes",
+          "maxLength": 500
+        },
+        "summaryWhat": {
+          "type": "string",
+          "description": "AI summary section 1: What this medication is",
+          "maxLength": 500
+        },
+        "summaryPurpose": {
+          "type": "string",
+          "description": "AI summary section 2: What it is taken for",
+          "maxLength": 500
+        },
+        "summaryEffects": {
+          "type": "string",
+          "description": "AI summary section 3: Expected effects and possible side effects",
+          "maxLength": 600
+        },
+        "summaryPrecautions": {
+          "type": "string",
+          "description": "AI summary section 4: Key precautions",
+          "maxLength": 600
+        },
+        "summaryLang": {
+          "type": "string",
+          "description": "Language code of the stored AI summary",
+          "maxLength": 10
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether this medication regimen is currently active"
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the member who created this medication",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "doseAmount",
+        "doseUnit",
+        "timesOfDay",
+        "mealTiming",
+        "frequencyDays",
+        "totalQuantity",
+        "startDate",
+        "expiryDate",
+        "linkedAppointmentId",
+        "instructions",
+        "summaryWhat",
+        "summaryPurpose",
+        "summaryEffects",
+        "summaryPrecautions",
+        "summaryLang",
+        "isActive",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MedicationLog": {
+      "title": "MedicationLog",
+      "description": "Daily medication adherence checklist record for a patient keyed by YYYY-MM-DD.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Log date in YYYY-MM-DD matching document ID",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "maxLength": 10
+        },
+        "takenKeys": {
+          "type": "array",
+          "description": "Bounded list (max 100) of checked medication dose keys formatted as medicationId__timeSlot"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the member who last updated this daily checklist",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["date", "takenKeys", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "Caregiver": {
+      "title": "Caregiver",
+      "description": "Custom caregiver (ผู้ดูแล) belonging to a patient profile (max 5 per patient) with optional phone and LINE contact.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Caregiver nickname",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional phone number",
+          "maxLength": 30
+        },
+        "lineContact": {
+          "type": "string",
+          "description": "Optional LINE ID or LINE add-friend URL (https://line.me/ti/p/...)",
+          "maxLength": 200
+        },
+        "colorIndex": {
+          "type": "integer",
+          "description": "Color slot index (0-4) for UI badge styling"
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the member who created or last updated this caregiver",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update"
+        }
+      },
+      "required": ["name", "phone", "lineContact", "colorIndex", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "MedicationCalendarSync": {
+      "title": "MedicationCalendarSync",
+      "description": "Per-user Google Calendar recurring event mapping for a specific patient medication.",
+      "type": "object",
+      "properties": {
+        "patientId": {
+          "type": "string",
+          "description": "Patient profile document ID",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "medicationId": {
+          "type": "string",
+          "description": "Medication document ID",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "medicationName": {
+          "type": "string",
+          "description": "Snapshot of the medication name for orphan cleanup banners",
+          "maxLength": 150
+        },
+        "googleCalendarEventIds": {
+          "type": "array",
+          "description": "List of Google Calendar recurring event IDs (max 8) created for this medication",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "maxItems": 8
+        },
+        "untilDate": {
+          "type": "string",
+          "description": "Recurrence end date in YYYY-MM-DD (matching medication run-out date)",
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of first sync"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last sync update"
+        }
+      },
+      "required": ["patientId", "medicationId", "medicationName", "googleCalendarEventIds", "untilDate", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account metadata."
+    },
+    "/users/{userId}/patientSettings/{patientId}": {
+      "schema": { "$ref": "#/entities/UserPatientSetting" },
+      "description": "Per-user patient links and private custom nicknames."
+    },
+    "/users/{userId}/medicationCalendarSync/{syncId}": {
+      "schema": { "$ref": "#/entities/MedicationCalendarSync" },
+      "description": "Per-user Google Calendar recurring event IDs mapped to a patient medication."
+    },
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/PatientProfile" },
+      "description": "Shared patient profiles owned by ownerUid."
+    },
+    "/patientInvites/{shareCode}": {
+      "schema": { "$ref": "#/entities/PatientInvite" },
+      "description": "Exact-match share code lookup for joining a patient profile."
+    },
+    "/patients/{patientId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/PatientMember" },
+      "description": "Patient profile membership records (Master Gate)."
+    },
+    "/patients/{patientId}/hospitals/{hospitalId}": {
+      "schema": { "$ref": "#/entities/PatientHospitalRecord" },
+      "description": "Per-patient history of hospitals/clinics and their corresponding HN numbers."
+    },
+    "/patients/{patientId}/caregivers/{caregiverId}": {
+      "schema": { "$ref": "#/entities/Caregiver" },
+      "description": "Custom caregivers (max 5 per patient) with optional phone and LINE contact."
+    },
+    "/patients/{patientId}/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Hospital appointments belonging to a patient profile."
+    },
+    "/patients/{patientId}/appointments/{appointmentId}/slips/{slipId}": {
+      "schema": { "$ref": "#/entities/AppointmentSlip" },
+      "description": "Compressed appointment slip photo per appointment."
+    },
+    "/patients/{patientId}/medications/{medicationId}": {
+      "schema": { "$ref": "#/entities/Medication" },
+      "description": "Medications belonging to a patient profile."
+    },
+    "/patients/{patientId}/medicationLogs/{logDate}": {
+      "schema": { "$ref": "#/entities/MedicationLog" },
+      "description": "Per-day medication intake checklist for a patient profile."
+    }
+  }
+}

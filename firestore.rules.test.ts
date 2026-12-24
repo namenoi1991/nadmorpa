@@ -1,0 +1,176 @@
+/**
+ * Security Specification Test Suite — สมุดนัดหมอ
+ * Enumerates the "Dirty Dozen" adversarial payloads that MUST return PERMISSION_DENIED.
+ */
+
+export interface DirtyDozenCase {
+  id: number;
+  name: string;
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
+  path: string;
+  auth: { uid: string; email_verified: boolean } | null;
+  payload?: Record<string, unknown>;
+  expected: 'PERMISSION_DENIED';
+}
+
+export const DIRTY_DOZEN_PAYLOADS: DirtyDozenCase[] = [
+  {
+    id: 1,
+    name: 'Unauthenticated Appointment List',
+    operation: 'list',
+    path: '/patients/pat_001/appointments',
+    auth: null,
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 2,
+    name: 'Joined Member Deleting Patient Profile',
+    operation: 'delete',
+    path: '/patients/pat_001',
+    auth: { uid: 'joined_member_uid', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 3,
+    name: 'Joined Member Deleting Share Invite',
+    operation: 'delete',
+    path: '/patientInvites/SHARE123',
+    auth: { uid: 'joined_member_uid', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 4,
+    name: 'Joined Member Modifying Patient Owner',
+    operation: 'update',
+    path: '/patients/pat_001',
+    auth: { uid: 'joined_member_uid', email_verified: true },
+    payload: { ownerUid: 'joined_member_uid' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 5,
+    name: 'Cross-User Nickname Tampering',
+    operation: 'update',
+    path: '/users/owner_uid/patientSettings/pat_001',
+    auth: { uid: 'joined_member_uid', email_verified: true },
+    payload: { nickname: 'Hacked' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 6,
+    name: 'Self-Assigned Owner Role Escalation',
+    operation: 'create',
+    path: '/patients/pat_001/members/attacker_uid',
+    auth: { uid: 'attacker_uid', email_verified: true },
+    payload: { uid: 'attacker_uid', displayName: 'Attacker', role: 'owner' },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 7,
+    name: 'Outsider Reading Patient Appointments',
+    operation: 'list',
+    path: '/patients/pat_001/appointments',
+    auth: { uid: 'outsider_uid', email_verified: true },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 8,
+    name: 'Shadow Field Injection on Appointment',
+    operation: 'create',
+    path: '/patients/pat_001/appointments/appt_shadow',
+    auth: { uid: 'owner_uid', email_verified: true },
+    payload: {
+      date: '2026-12-20',
+      time: '09:00',
+      hospital: 'รพ.ศิริราช',
+      department: 'อายุรกรรม',
+      doctorName: '',
+      instructions: '',
+      notes: '',
+      companions: [],
+      status: 'pending',
+      hasSlipImage: false,
+      createdBy: 'owner_uid',
+      ghostFlag: true,
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 9,
+    name: 'Identity Spoofing on createdBy',
+    operation: 'create',
+    path: '/patients/pat_001/appointments/appt_spoof',
+    auth: { uid: 'joined_member_uid', email_verified: true },
+    payload: {
+      date: '2026-12-20',
+      time: '09:00',
+      hospital: 'รพ.ศิริราช',
+      department: 'อายุรกรรม',
+      doctorName: '',
+      instructions: '',
+      notes: '',
+      companions: ['name'],
+      status: 'pending',
+      hasSlipImage: false,
+      createdBy: 'owner_uid',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 10,
+    name: 'Client Timestamp Forgery',
+    operation: 'create',
+    path: '/patients/pat_001/appointments/appt_time',
+    auth: { uid: 'owner_uid', email_verified: true },
+    payload: {
+      date: '2026-12-20',
+      time: '09:00',
+      hospital: 'รพ.ศิริราช',
+      department: 'อายุรกรรม',
+      doctorName: '',
+      instructions: '',
+      notes: '',
+      companions: [],
+      status: 'pending',
+      hasSlipImage: false,
+      createdBy: 'owner_uid',
+      createdAt: '2020-01-01T00:00:00Z',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 11,
+    name: 'Companions Array Poisoning',
+    operation: 'create',
+    path: '/patients/pat_001/appointments/appt_arr',
+    auth: { uid: 'owner_uid', email_verified: true },
+    payload: {
+      date: '2026-12-20',
+      time: '09:00',
+      hospital: 'รพ.ศิริราช',
+      department: 'อายุรกรรม',
+      doctorName: '',
+      instructions: '',
+      notes: '',
+      companions: ['kochai', 'unauthorized'],
+      status: 'pending',
+      hasSlipImage: false,
+      createdBy: 'owner_uid',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+  {
+    id: 12,
+    name: 'Oversize Slip Payload',
+    operation: 'create',
+    path: '/patients/pat_001/appointments/appt_001/slips/primary',
+    auth: { uid: 'owner_uid', email_verified: true },
+    payload: {
+      dataUrl: `data:image/jpeg;base64,${'A'.repeat(450000)}`,
+      mimeType: 'image/jpeg',
+      sizeBytes: 450000,
+      uploadedBy: 'owner_uid',
+    },
+    expected: 'PERMISSION_DENIED',
+  },
+];

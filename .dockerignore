@@ -1,0 +1,16 @@
+node_modules
+dist
+dist-server
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+.agents
+.antigravity
+.vscode
+*.log
+npm-debug.log*
+ใบนัดตอนนี้/
+*.jpg
+*.jpeg

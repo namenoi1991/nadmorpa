@@ -1,0 +1,1 @@
+{"name":"นัดหมอป๊า","description":"เว็บแอปจัดการตารางนัดโรงพยาบาลของครอบครัว ซิงก์ข้อมูลผ่าน Firebase Firestore พร้อมระบบสแกนใบนัดด้วย AI และคัดลอกสรุปส่ง LINE","requestFramePermissions":["camera"],"majorCapabilities":["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]}
