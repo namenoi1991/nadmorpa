@@ -1,8 +1,7 @@
-const CACHE_NAME = 'nadmorpa-shell-v6';
+const CACHE_NAME = 'nadmorpa-shell-v7';
 const APP_SHELL_ASSETS = [
   '/',
   '/manifest.json',
-  '/brand-icon-3d.png',
   '/hero-banner-13.png',
   '/icon-192.png',
   '/icon-512.png',

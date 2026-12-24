@@ -52,24 +52,24 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-[#2D3436] flex flex-col">
-      {/* Cozy Mint Top Bar with Horizontal In-App Brand Wordmark (single logo placement) */}
-      <header className="w-full bg-[#1ABC9C] text-white shadow-sm">
+      {/* Option 1 Pure White Header Bar with Seamless Mint House-Heart Wordmark */}
+      <header className="w-full bg-white text-[#2D3436] border-b border-[#A3E4D7]/55 shadow-[0_4px_18px_-8px_rgba(0,128,128,0.16)]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <BrandWordmark
-            variant="light"
+            variant="dark"
             size="md"
             label={t.appName}
           />
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="bg-white/95 text-[#2D3436] rounded-xl">
+            <div className="bg-[#FDFBF7] text-[#2D3436] rounded-xl">
               <LanguageSwitcher variant="dropdown" />
             </div>
             <button
               type="button"
               onClick={handleSignIn}
               disabled={loading}
-              className="hidden sm:inline-flex font-heading px-4 py-2 text-xs sm:text-sm font-semibold text-[#008080] bg-white hover:bg-[#E8F8F5] disabled:opacity-60 rounded-2xl shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              className="hidden sm:inline-flex font-heading px-4 py-2 text-xs sm:text-sm font-semibold text-[#008080] bg-[#E8F8F5] hover:bg-[#1ABC9C] hover:text-white disabled:opacity-60 rounded-2xl transition-all whitespace-nowrap shrink-0 cursor-pointer"
             >
               {loading ? t.loginSigningIn : t.loginButton}
             </button>

@@ -1401,9 +1401,9 @@ function MedicalBookApp() {
       )}
       <InstallAppBanner />
 
-      {/* Mobile Top Mint App Bar (< lg) */}
-      <header className="lg:hidden sticky top-0 z-30 bg-[#1ABC9C] text-white shadow-sm shrink-0">
-        <div className="px-4 h-14 flex items-center justify-between gap-3">
+      {/* Mobile Top Bar — Option 1 Pure White with Seamless Mint House-Heart Wordmark (< lg) */}
+      <header className="lg:hidden sticky top-0 z-30 bg-white text-[#2D3436] border-b border-[#A3E4D7]/55 shadow-[0_4px_16px_-8px_rgba(0,128,128,0.16)] shrink-0">
+        <div className="px-4 h-15 flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={handleGoHome}
@@ -1411,14 +1411,14 @@ function MedicalBookApp() {
             className="flex items-center min-w-0 cursor-pointer"
           >
             <BrandWordmark
-              variant="light"
+              variant="dark"
               size="sm"
               label={t.appName}
             />
           </button>
 
-          <div className="flex items-center gap-2 shrink-0">
-            <div className="bg-white/95 text-[#2D3436] rounded-xl">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <div className="bg-[#FDFBF7] text-[#2D3436] rounded-xl">
               <LanguageSwitcher variant="dropdown" />
             </div>
             <button
